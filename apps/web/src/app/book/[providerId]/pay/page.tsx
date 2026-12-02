@@ -62,7 +62,7 @@ function DemoBookingPayPage({ params }: { params: Promise<{ providerId: string }
   }, [providerId, user, router]);
 
   if (provider === null) notFound();
-  if (blocked) return <LoadError error={blocked} />;
+  if (blocked) return <LoadError error={blocked} actionLabel="Go to Admin dashboard" actionHref="/admin" />;
   if (!user || provider === undefined || !pending) return null;
 
   const visitsPerWeek = pending.visitsPerWeek ?? VISITS_PER_WEEK;

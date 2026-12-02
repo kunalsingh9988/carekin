@@ -37,7 +37,7 @@ export default function ConsentPage({ params }: { params: Promise<{ providerId: 
     if (pending === null) router.replace(`/book/${providerId}/profile`);
   }, [pending, providerId, router]);
 
-  if (blocked) return <LoadError error={blocked} />;
+  if (blocked) return <LoadError error={blocked} actionLabel="Go to Admin dashboard" actionHref="/admin" />;
   if (!user || !pending) return null;
   const childName = pending.name || "this child";
 

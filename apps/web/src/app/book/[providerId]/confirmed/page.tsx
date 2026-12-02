@@ -37,7 +37,7 @@ function ConfirmedContent() {
     }
   }, [bookingId, user]);
 
-  if (blocked) return <LoadError error={blocked} />;
+  if (blocked) return <LoadError error={blocked} actionLabel="Go to Admin dashboard" actionHref="/admin" />;
   if (!booking || !provider || !user) return null;
 
   const crossSell =

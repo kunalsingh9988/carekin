@@ -57,7 +57,7 @@ export default function BookingProfilePage({ params }: { params: Promise<{ provi
   }, [providerId, user, router]);
 
   if (provider === null) notFound();
-  if (blocked) return <LoadError error={blocked} />;
+  if (blocked) return <LoadError error={blocked} actionLabel="Go to Admin dashboard" actionHref="/admin" />;
   if (!user || provider === undefined) return null;
 
   // Returning-family shortcut (Section 6.8) — an existing care recipient
