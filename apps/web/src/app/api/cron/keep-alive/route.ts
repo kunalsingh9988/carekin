@@ -14,12 +14,20 @@ export async function GET(request: Request) {
   if (!url || !key) return NextResponse.json({ ok: false, reason: "Supabase not configured" }, { status: 200 });
 
   try {
-    const res = await fetch(`${url}/rest/v1/`, {
-      headers: { apikey: key },
+    // A real RPC round-trip — PostgREST gateway hits the DB, which is what
+    // Supabase counts as activity. providers.listApprovedProviders is the
+    // cheapest public, read-only op we have.
+    const res = await fetch(`${url}/rest/v1/rpc/carekin_api`, {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        operation: "providers.listApprovedProviders",
+        args: [{ type: "caregiver", latitude: 12.9, longitude: 77.5, radiusKm: 1 }],
+      }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
-    return NextResponse.json({ ok: res.ok || res.status === 401 || res.status === 404, upstream: res.status });
+    return NextResponse.json({ ok: res.ok, upstream: res.status });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : "unreachable" }, { status: 200 });
   }
