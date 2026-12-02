@@ -66,7 +66,7 @@ export default function AdminDashboardPage() {
 
       <Card className="flex items-center justify-between">
         <p className="text-sm text-text-secondary">
-          <span className="price font-semibold text-text-primary">₹{(collected / 100).toFixed(0)}</span> collected ·{" "}
+          <span className="price font-semibold text-text-primary">₹{(collected / 100).toFixed(0)}</span> booked ·{" "}
           <span className="price font-semibold text-verified">₹{(commission / 100).toFixed(0)}</span> commission kept
         </p>
         <Link href="/admin/bookings" className="text-sm font-medium text-accent-text">All bookings →</Link>

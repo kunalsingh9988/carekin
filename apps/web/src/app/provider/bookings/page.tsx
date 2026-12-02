@@ -27,7 +27,7 @@ export default function ProviderBookingsPage() {
   const [families, setFamilies] = useState<Record<string, FamilyProfile>>({});
   const [recipients, setRecipients] = useState<Record<string, CareRecipient>>({});
   const [paidRequests, setPaidRequests] = useState<Record<string, boolean>>({});
-  const [tab, setTab] = useState<Tab>("requests");
+  const [tab, setTab] = useState<Tab>("upcoming");
   const [error,setError]=useState("");
 
   async function load(providerId: string) {
