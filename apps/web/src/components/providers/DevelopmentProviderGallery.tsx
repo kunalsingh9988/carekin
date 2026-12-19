@@ -8,7 +8,7 @@ export function DevelopmentProviderGallery({type,query}:{type:ProviderType;query
   const profiles=listDevelopmentProviders(type,query);
   return <section aria-labelledby="development-profiles-heading" className="grid gap-5">
     <div className="grid gap-2"><h2 id="development-profiles-heading" className="text-2xl font-semibold text-text-primary">Explore demo {type==="caregiver"?"caregivers":"babysitters"}</h2>
-      <p className="text-sm leading-sm text-text-secondary">{profiles.length} fictional {profiles.length===1?"profile":"profiles"} · Visible across all locations for development testing. Not local availability, verified identities or real services. Bookings are disabled.</p>
+      <p className="text-sm leading-sm text-text-secondary">{profiles.length} fictional {profiles.length===1?"profile":"profiles"} · Demonstration only. Not local availability, verified identities or real services. Bookings are disabled.</p>
     </div>
     {profiles.length===0 && <p className="text-sm text-text-secondary">No demo profiles match your search. Try a different name or care need.</p>}
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{profiles.map(profile=><article key={profile.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">

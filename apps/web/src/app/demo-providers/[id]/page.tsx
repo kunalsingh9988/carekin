@@ -19,7 +19,7 @@ export default async function DevelopmentProviderPage({params}:{params:Promise<{
         <p className="break-all text-sm text-text-secondary">Profile ID: {profile.id}</p>
         <p className="text-text-primary">{profile.bio}</p>
         <div className="grid gap-2"><h2 className="text-lg font-semibold">Sample care focus</h2><p className="text-text-secondary">{profile.focus}</p></div>
-        <p className="text-sm leading-sm text-text-secondary">This fictional {profile.type==="caregiver"?"caregiver":"babysitter"} is shown in every location for development testing only. No background checks, qualifications, ratings, reviews or local availability are claimed. The illustration is not identity evidence.</p>
+        <p className="text-sm leading-sm text-text-secondary">This fictional {profile.type==="caregiver"?"caregiver":"babysitter"} is shown for demonstration only. No background checks, qualifications, ratings, reviews or local availability are claimed. The illustration is not identity evidence.</p>
         <Link href={`/request/${getServiceByType(profile.type).slug}`} className="flex min-h-tap items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">Request {profile.type === "caregiver" ? "elder care" : "babysitting"} →</Link>
         <p className="text-xs text-text-secondary">This fictional profile cannot be booked — your request is offered to verified caretakers within 10 km instead. The gallery is never part of matching.</p>
       </div>
