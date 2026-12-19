@@ -11,7 +11,7 @@ import {
   getFamilyProfile,
   saveFamilyProfile,
 } from "@/lib/storage/repositories/families";
-import { createServiceRequest, getQuote } from "@/lib/storage/repositories/requests";
+import { checkCoverage, createServiceRequest, getQuote } from "@/lib/storage/repositories/requests";
 import {
   getPendingRequest,
   setPendingRequest,
@@ -23,7 +23,7 @@ import {
 import { findFamilyIdByReferralCode, recordReferral } from "@/lib/storage/repositories/referrals";
 import { get } from "@/lib/storage/client";
 import type { LocationCoordinates } from "@/lib/locations";
-import type { CareRecipient, CurrentUser, FamilyProfile, ServiceQuote } from "@/lib/storage/types";
+import type { CareRecipient, CoverageCheck, CurrentUser, FamilyProfile, ServiceQuote } from "@/lib/storage/types";
 import { OnboardingFrame } from "@/components/onboarding/OnboardingFrame";
 import { LocationPicker } from "@/components/onboarding/LocationPicker";
 import { BackendSignIn } from "@/components/auth/BackendSignIn";
@@ -51,6 +51,8 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
   const [date, setDate] = useState("");
   const [time, setTime] = useState("10:00");
   const [duration, setDuration] = useState<number>(2);
+  const [coverage, setCoverage] = useState<CoverageCheck | null>(null);
+  const [coverageLoading, setCoverageLoading] = useState(false);
 
   // Step 3 — family + recipient
   const [family, setFamily] = useState<FamilyProfile | null | undefined>(undefined);
@@ -128,6 +130,20 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
     return () => { active = false; };
   }, [step, service.type, duration, quote]);
 
+  // Coverage probe — as soon as a location is pinned we tell the family
+  // whether service reaches it. During the building phase the server answers
+  // "available" everywhere; a failed probe stays advisory (fail-open), the
+  // real match still happens server-side at request creation.
+  useEffect(() => {
+    if (!coords) return;
+    let active = true;
+    queueMicrotask(() => { if (active) setCoverageLoading(true); });
+    checkCoverage(coords.latitude, coords.longitude)
+      .then((result) => { if (active) { setCoverage(result); setCoverageLoading(false); } })
+      .catch(() => { if (active) { setCoverage(null); setCoverageLoading(false); } });
+    return () => { active = false; };
+  }, [coords]);
+
   // Entered clock time is India time in backend mode (the service operates
   // in IST); the demo runs on the device's local clock.
   const scheduledAt = useMemo(() => (date && time ? (backendEnabled ? new Date(`${date}T${time}+05:30`) : new Date(`${date}T${time}`)).toISOString() : ""), [date, time]);
@@ -138,7 +154,7 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
   if (blocked) return <LoadError error={blocked} actionLabel="Go to Admin dashboard" actionHref="/admin" />;
 
   function continueFromVisit() {
-    if (!coords || !address.trim() || !scheduledAt) return;
+    if (!coords || !address.trim() || !scheduledAt || coverageLoading || coverage?.available === false) return;
     const pending = setPendingRequest({ service: service.type, scheduledDate: date, scheduledTime: time, durationHours: duration, address: address.trim(), latitude: coords.latitude, longitude: coords.longitude });
     setStep(user ? (pending.careRecipientId ? 4 : 3) : 2);
   }
@@ -222,7 +238,18 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
       {step === 1 && (
         <div className="flex flex-col gap-5">
           <h1 className="text-xl font-semibold text-text-primary">When and where should {service.title.toLowerCase()} happen?</h1>
-          <LocationPicker value={coords} address={address} onChange={setCoords} onAddressConfirmed={setAddress} />
+          <LocationPicker value={coords} address={address} onChange={(c) => { setCoords(c); setCoverage(null); setCoverageLoading(false); }} onAddressConfirmed={setAddress} />
+          {coverageLoading && <p className="text-sm text-text-secondary" role="status">Checking whether {service.title.toLowerCase()} reaches this location…</p>}
+          {coverage?.available === true && (
+            <p className="rounded-md bg-accent-tint px-4 py-3 text-sm font-medium text-accent-text" role="status">
+              Good news — {service.title.toLowerCase()} is available at this location{coverage.area ? ` (${coverage.area})` : ""}.
+            </p>
+          )}
+          {coverage?.available === false && (
+            <p className="rounded-md bg-danger/10 px-4 py-3 text-sm font-medium text-danger" role="alert">
+              {service.title} isn&apos;t available at this location yet. Try a different address — or check back soon as we open new areas.
+            </p>
+          )}
           <TextAreaField label="Visit address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Flat, floor and street — caretakers see only the general area until a booking is confirmed" />
           <div className="flex gap-3">
             <label className="flex flex-1 flex-col gap-1 text-sm text-text-secondary">
@@ -250,7 +277,7 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
               ))}
             </div>
           </div>
-          <Button onClick={continueFromVisit} disabled={!coords || !address.trim() || !date} fullWidth>
+          <Button onClick={continueFromVisit} disabled={!coords || !address.trim() || !date || coverageLoading || coverage?.available === false} fullWidth>
             Continue
           </Button>
           <p className="text-center text-xs text-text-secondary">You&apos;ll review the price before anything is sent — nothing is booked yet.</p>

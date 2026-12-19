@@ -1,5 +1,24 @@
 # EverKin backend completion report
 
+## Location coverage probe — 11 December 2026
+
+The request wizard now checks service coverage as soon as the family pins a
+location, telling them whether the service reaches it before sign-in. SQL
+release `packages/supabase/backend/010_coverage_check.sql` (apply after 009)
+adds a public `services.checkCoverage` op inside `carekin.matching_api`
+(before the auth gate, like `services.getQuote`) — it returns a coarse
+`{available, area}` and never provider data.
+
+- Building phase: `coverage_open_everywhere` ships `'true'` → every location
+  answers available. **Deployment flip**: set it `'false'` and populate
+  `coverage_areas_json` with `[{name, latitude, longitude, radius_km}]` —
+  then only points inside a configured area pass.
+- Web wizard blocks Continue on `available:false`; a failed probe is
+  advisory (fail-open) since matching still re-checks server-side. Mobile
+  wizard mirrors it (`repo.checkCoverage`).
+- Demo mode mirrors both branches via `carekin:coverageSettings`
+  (`{openEverywhere, areas}`) so the restricted phase can be QA'd locally.
+
 ## Service-request dispatch funnel — 10 December 2026
 
 Family-facing provider discovery is replaced by services-first request →

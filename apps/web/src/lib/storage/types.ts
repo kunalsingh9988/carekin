@@ -256,6 +256,11 @@ export interface ServiceQuote {
   development: boolean;
 }
 
+export interface CoverageCheck {
+  available: boolean;
+  area: string | null;
+}
+
 export interface AssignedProvider {
   name: string;
   type: ProviderType;

@@ -14,6 +14,7 @@ import type {
 } from "../types";
 import {
   acceptOffer,
+  checkCoverage,
   createServiceRequest,
   declineOffer,
   eligibleDemoProviders,
@@ -329,5 +330,40 @@ describe("recipient and consent rules", () => {
     expect((offer as unknown as Record<string, unknown>).latitude).toBeUndefined();
     await expect(listOffersForProvider("stranger")).resolves.toEqual([]);
     await expect(getOfferForProvider("p2", offer.id)).rejects.toThrow("unavailable");
+  });
+});
+
+describe("coverage check — building phase vs launch", () => {
+  beforeEach(clearLocalStorage);
+
+  it("answers available everywhere while coverage_open_everywhere ships", async () => {
+    const far = await checkCoverage(21.2514, 81.6296); // Raipur
+    const anywhere = await checkCoverage(8.0883, -77.3183); // middle of nowhere
+    expect(far).toEqual({ available: true, area: null });
+    expect(anywhere).toEqual({ available: true, area: null });
+  });
+
+  it("gates by the nearest configured area once the flag flips", async () => {
+    set("coverageSettings", {
+      openEverywhere: false,
+      areas: [{ name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radiusKm: 40 }],
+    });
+    const inside = await checkCoverage(12.9352, 77.6146); // Koramangala ≈ 5 km
+    expect(inside).toEqual({ available: true, area: "Bengaluru" });
+    const outside = await checkCoverage(28.6139, 77.209); // Delhi
+    expect(outside.available).toBe(false);
+    expect(outside.area).toBeNull();
+  });
+
+  it("names the nearest matching area when several overlap", async () => {
+    set("coverageSettings", {
+      openEverywhere: false,
+      areas: [
+        { name: "Wide Karnataka", latitude: 12.9, longitude: 77.6, radiusKm: 300 },
+        { name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radiusKm: 40 },
+      ],
+    });
+    const hit = await checkCoverage(12.96, 77.6);
+    expect(hit.area).toBe("Bengaluru");
   });
 });

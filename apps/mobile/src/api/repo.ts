@@ -13,6 +13,7 @@ import type {
   Provider,
   ProviderType,
   ServiceOffer,
+  CoverageCheck,
   ServiceQuote,
   ServiceRequest,
   UserRole,
@@ -46,6 +47,8 @@ export const createProviderProfile = (
 // ── Service requests & matching ───────────────────────────────────────────
 export const getQuote = (service: ProviderType, durationHours: number) =>
   remote<ServiceQuote>("services.getQuote", [{ service, durationHours }]);
+export const checkCoverage = (latitude: number, longitude: number) =>
+  remote<CoverageCheck>("services.checkCoverage", [{ latitude, longitude }]);
 
 export interface CreateServiceRequestInput {
   familyId: string;

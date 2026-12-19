@@ -8,11 +8,11 @@ import { useAuth } from "../../auth/AuthContext";
 import * as repo from "../../api/repo";
 import { getService } from "../../api/services";
 import { useFamily } from "../../hooks/useData";
-import type { CareRecipient, ServiceQuote } from "../../api/types";
+import type { CareRecipient, CoverageCheck, ServiceQuote } from "../../api/types";
 import { FormField } from "../../components/FormField";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { LocationInput, type Coords } from "../../components/LocationInput";
-import { Card, Chip, ErrorText, Loading, Notice, Row, Screen, SectionTitle, colors } from "../../components/ui";
+import { Card, Chip, ErrorText, Loading, Notice, Row, Screen, SectionTitle, StatusChip, colors } from "../../components/ui";
 import { fmtDateTime, inr, istIso, toYYYYMMDD } from "../../lib/format";
 
 type Props = NativeStackScreenProps<FamilyServicesStackParamList, "RequestService">;
@@ -33,6 +33,8 @@ export function RequestServiceScreen({ route, navigation }: Props) {
   // details
   const [coords, setCoords] = useState<Coords | null>(null);
   const [address, setAddress] = useState("");
+  const [coverage, setCoverage] = useState<CoverageCheck | null>(null);
+  const [coverageLoading, setCoverageLoading] = useState(false);
   const [dayIndex, setDayIndex] = useState(1);
   const [hour, setHour] = useState(10);
   const [minute, setMinute] = useState(0);
@@ -80,6 +82,20 @@ export function RequestServiceScreen({ route, navigation }: Props) {
     }).catch(() => {});
   }, [family?.id]);
 
+  // Coverage probe — tells the family whether service reaches the pinned
+  // location. Open everywhere while coverage_open_everywhere ships 'true';
+  // a failed probe stays advisory since matching re-checks server-side.
+  useEffect(() => {
+    if (!coords) { setCoverage(null); return; }
+    let active = true;
+    setCoverageLoading(true);
+    repo.checkCoverage(coords.latitude, coords.longitude)
+      .then((r) => { if (active) setCoverage(r); })
+      .catch(() => { if (active) setCoverage(null); })
+      .finally(() => { if (active) setCoverageLoading(false); });
+    return () => { active = false; };
+  }, [coords]);
+
   useEffect(() => {
     if (step !== "review" || !service) return;
     setQuoteLoading(true);
@@ -103,6 +119,8 @@ export function RequestServiceScreen({ route, navigation }: Props) {
     if (!coords) { setError("Pin the visit address to continue."); return; }
     if (!address.trim()) { setError("Describe the visit address — flat, street, landmark."); return; }
     if (Date.parse(scheduledAt) <= Date.now()) { setError("Choose a future time."); return; }
+    if (coverageLoading) { setError("Still checking coverage for this location."); return; }
+    if (coverage?.available === false) { setError("Service isn't available at this location yet — try a different address."); return; }
     setStep("recipient");
   }
 
@@ -183,6 +201,13 @@ export function RequestServiceScreen({ route, navigation }: Props) {
             }}
             helper="The visit can be at any address — a parent's home, yours, or elsewhere."
           />
+          {coverageLoading && <StatusChip label="Checking coverage…" tone="muted" />}
+          {coverage?.available === true && (
+            <StatusChip label={`${service.title} is available at this location${coverage.area ? ` — ${coverage.area}` : ""}`} tone="ok" />
+          )}
+          {coverage?.available === false && (
+            <StatusChip label={`${service.title} isn't available at this location yet`} tone="danger" />
+          )}
           <FormField
             label="Visit address"
             value={address}

@@ -19,6 +19,7 @@ import type {
   ServiceQuote,
   ServiceRequest,
 } from "../types";
+import type { CoverageCheck } from "../types";
 
 const REQUESTS_KEY = "serviceRequests";
 const OFFERS_KEY = "serviceOffers";
@@ -208,6 +209,23 @@ function openDemoOffers(request: ServiceRequest): number {
 }
 
 // ── Demo implementations ────────────────────────────────────────────────
+// Mirrors the server coverage settings: open everywhere during the building
+// phase; when flipped off, areas work like the server's coverage_areas_json.
+const COVERAGE_KEY = "coverageSettings";
+interface DemoCoverageArea { name: string; latitude: number; longitude: number; radiusKm: number }
+const DEMO_COVERAGE_DEFAULT = { openEverywhere: true, areas: [] as DemoCoverageArea[] };
+
+async function demo_checkCoverage(latitude: number, longitude: number): Promise<CoverageCheck> {
+  const settings = get<{ openEverywhere: boolean; areas: DemoCoverageArea[] }>(COVERAGE_KEY, DEMO_COVERAGE_DEFAULT);
+  if (settings.openEverywhere) return { available: true, area: null };
+  let nearest: { area: DemoCoverageArea; km: number } | null = null;
+  for (const area of settings.areas) {
+    const km = haversineKm(latitude, longitude, area.latitude, area.longitude);
+    if (km <= area.radiusKm && (!nearest || km < nearest.km)) nearest = { area, km };
+  }
+  return nearest ? { available: true, area: nearest.area.name } : { available: false, area: null };
+}
+
 async function demo_getQuote(_service: ProviderType, durationHours: number): Promise<ServiceQuote> {
   if (!(durationHours >= 1 && durationHours <= 12 && (durationHours * 2) % 1 === 0)) throw new Error("Choose a visit of 1–12 hours.");
   const amount = Math.round(HOURLY_RATE_PAISE * durationHours);
@@ -403,6 +421,7 @@ async function demo_getAssignedProvider(user: CurrentUser, bookingId: string): P
 
 // ── Backend adapters ────────────────────────────────────────────────────
 export const getQuote: typeof demo_getQuote = (...args) => backendEnabled ? remote("services.getQuote", [{ service: args[0], durationHours: args[1] }]) : demo_getQuote(...args);
+export const checkCoverage: typeof demo_checkCoverage = (...args) => backendEnabled ? remote("services.checkCoverage", [{ latitude: args[0], longitude: args[1] }]) : demo_checkCoverage(...args);
 export const createServiceRequest: typeof demo_createServiceRequest = (...args) => backendEnabled ? remote("requests.create", args) : demo_createServiceRequest(...args);
 export const listServiceRequestsForFamily: typeof demo_listServiceRequestsForFamily = (...args) => backendEnabled ? remote("requests.listForFamily", args) : demo_listServiceRequestsForFamily(...args);
 export const getServiceRequest: typeof demo_getServiceRequest = (...args) => backendEnabled ? remote("requests.getForFamily", args) : demo_getServiceRequest(...args);
