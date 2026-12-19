@@ -54,7 +54,7 @@ export function isContactRestricted(bookingId: string) { return !!readVisits()[b
   const storedBrief = get<Record<string, CareBrief>>("careBriefs", {})[id] ?? null;
   const canSeeBrief = user.role === "family" || user.role === "admin" || (active && storedBrief?.share_with_provider);
   const { arrival_pin, ...safeVisit } = visit;
-  const recipientName = recipient?.name.split(",").at(-1)?.trim().split(" ")[0] || "Care recipient";
+  const recipientName = recipient?.name.split(",")[0].trim().split(" ")[0] || "Care recipient";
   return { booking, visit: { ...safeVisit, arrival_pin: user.role === "family" ? arrival_pin : null, pin_required: !!arrival_pin }, provider: { name: provider.name, type: provider.type, approved: provider.verification_status === "approved" }, familyName: family.name.split(" ")[0], recipientName, recipientType: recipient?.type, address: user.role !== "provider" || (!terminal && (active || shortlyBefore)) ? family.address : null, careNotes: user.role !== "provider" || active ? recipient?.notes ?? null : null, brief: canSeeBrief ? storedBrief : null, myCases: get<SafetyCase[]>("safetyCases", []).filter((c) => c.booking_id === id && c.reporter_id === user.id).map(({ evidence, ...c }) => ({ ...c, preserved_event_count: evidence.timeline.length, preserved_message_count: evidence.messages.length })) };
 }
  async function demo_saveCareBrief(user: CurrentUser, id: string, brief: CareBrief) {

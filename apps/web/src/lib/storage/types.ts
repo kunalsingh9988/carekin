@@ -244,6 +244,8 @@ export interface ServiceOffer {
   recipient_name?: string;
   recipient_type?: CareRecipientType;
   expires_at?: string;
+  booking_id?: string | null;
+  request_status?: ServiceRequest["status"];
 }
 
 export interface ServiceQuote {

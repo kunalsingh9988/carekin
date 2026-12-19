@@ -207,7 +207,7 @@ describe("service request lifecycle", () => {
     const [o2] = await listOffersForProvider("p2");
     await acceptOffer("p1", o1.id);
     await expect(acceptOffer("p2", o2.id)).rejects.toThrow("closed");
-    await expect(getOfferForProvider("p2", o2.id)).rejects.toThrow("closed");
+    expect((await getOfferForProvider("p2", o2.id)).status).toBe("closed");
     expect(get<Booking[]>("bookings", [])).toHaveLength(1);
   });
 
@@ -220,6 +220,20 @@ describe("service request lifecycle", () => {
     await declineOffer("p2", o2.id);
     expect((await getServiceRequest(request.id))!.status).toBe("unavailable");
     expect(get<Booking[]>("bookings", [])).toHaveLength(0);
+  });
+
+  it("never auto-accepts a provider who declined — the next open offer wins", async () => {
+    const request = await openRequest([provider("p1"), provider("p2", LAT_INSIDE)]);
+    const [o1] = await listOffersForProvider("p1");
+    await declineOffer("p1", o1.id);
+    // Age the request past the simulated response window, then read it.
+    set("serviceRequests", get<ServiceRequest[]>("serviceRequests", []).map((r) => ({ ...r, created_at: new Date(Date.now() - 60_000).toISOString() })));
+    const resolved = await getServiceRequest(request.id);
+    expect(resolved!.status).toBe("matched");
+    const offers = get<ServiceOffer[]>("serviceOffers", []);
+    expect(offers.find((o) => o.provider_id === "p1")!.status).toBe("declined");
+    expect(offers.find((o) => o.provider_id === "p2")!.status).toBe("accepted");
+    expect(get<Booking[]>("bookings", []).map((b) => b.provider_id)).toEqual(["p2"]);
   });
 
   it("withdraw closes outstanding offers and a stale accept sees a closed offer", async () => {

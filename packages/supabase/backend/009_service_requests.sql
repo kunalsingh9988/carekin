@@ -100,7 +100,8 @@ language sql set search_path='' as $$
  select to_jsonb(o)||(select jsonb_build_object(
    'service',sr.service,'area',carekin.request_area(sr.address),'scheduled_at',sr.scheduled_at,'ends_at',sr.ends_at,
    'duration_hours',sr.duration_hours,'earnings_paise',sr.amount_paise-sr.commission_paise,
-   'recipient_name',split_part(r.name,' ',1),'recipient_type',r.type,'expires_at',sr.expires_at)
+   'recipient_name',split_part(split_part(r.name,',',1),' ',1),'recipient_type',r.type,'expires_at',sr.expires_at,
+   'booking_id',sr.booking_id,'request_status',sr.status)
   from carekin.service_requests sr join carekin.recipients r on r.id=sr.care_recipient_id where sr.id=o.request_id);
 $$;
 
@@ -255,7 +256,6 @@ begin
   perform carekin.require(o.id is not null,'Offer unavailable.');
   select * into req from carekin.service_requests where id=o.request_id;
   req:=carekin.resolve_service_request(req);
-  perform carekin.require(o.status='open' and req.status='open','This offer has closed.');
   return carekin.offer_view(o);
 
  elsif operation='offers.accept' then
@@ -424,7 +424,9 @@ declare
  array[$o$   'provider',jsonb_build_object('name',p.name,'type',p.type,'approved',p.verification_status='approved'),$o$,
        $n$   'provider',case when role_name='provider' or carekin.is_admin() or b.status in ('confirmed','in_progress','completed','disputed') then jsonb_build_object('name',p.name,'type',p.type,'approved',p.verification_status='approved') else jsonb_build_object('name','Awaiting caretaker assignment','type',p.type,'approved',false) end,$n$],
  array[$o$then f.address end$o$,
-       $n$then coalesce((select sr.address from carekin.service_requests sr where sr.booking_id=bid),f.address) end$n$]
+       $n$then coalesce((select sr.address from carekin.service_requests sr where sr.booking_id=bid),f.address) end$n$],
+ array[$o$'recipientName',split_part(r.name,' ',1)$o$,
+       $n$'recipientName',split_part(split_part(r.name,',',1),' ',1)$n$]
  ];
  i int;
 begin

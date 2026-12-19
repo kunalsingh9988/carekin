@@ -84,6 +84,24 @@ export default function ProviderOfferPage({ params }: { params: Promise<{ id: st
           <p className="text-sm leading-sm text-text-secondary">Another caretaker accepted the request, the family changed or withdrew it, or the response window ended.</p>
           <Link href="/provider/offers" className="text-sm font-semibold text-accent-text underline underline-offset-4">See your open offers</Link>
         </Card>
+      ) : offer?.status === "accepted" ? (
+        <Card className="flex flex-col gap-3" aria-live="polite">
+          <p className="text-lg font-semibold text-text-primary">You accepted this visit</p>
+          <p className="text-sm leading-sm text-text-secondary">The booking is confirmed — the family&apos;s address and care details are on the booking.</p>
+          {offer.booking_id && <Link href={`/provider/bookings/${offer.booking_id}`} className="text-sm font-semibold text-accent-text underline underline-offset-4">Open the booking</Link>}
+        </Card>
+      ) : offer?.status === "declined" ? (
+        <Card className="flex flex-col gap-3" aria-live="polite">
+          <p className="text-lg font-semibold text-text-primary">You declined this offer</p>
+          <p className="text-sm leading-sm text-text-secondary">Nothing else is needed — it won&apos;t count against you.</p>
+          <Link href="/provider/offers" className="text-sm font-semibold text-accent-text underline underline-offset-4">See your open offers</Link>
+        </Card>
+      ) : offer && offer.status !== "open" ? (
+        <Card className="flex flex-col gap-3" aria-live="polite">
+          <p className="text-lg font-semibold text-text-primary">This offer has closed</p>
+          <p className="text-sm leading-sm text-text-secondary">Another caretaker accepted the request, the family changed or withdrew it, or the response window ended.</p>
+          <Link href="/provider/offers" className="text-sm font-semibold text-accent-text underline underline-offset-4">See your open offers</Link>
+        </Card>
       ) : offer && (
         <>
           <div>

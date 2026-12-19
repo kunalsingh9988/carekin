@@ -134,6 +134,8 @@ function offerView(offer: ServiceOffer): ServiceOffer {
     recipient_name: recipient?.name.split(",")[0].trim().split(" ")[0] ?? "Care recipient",
     recipient_type: recipient?.type,
     expires_at: request.expires_at,
+    booking_id: request.booking_id,
+    request_status: request.status,
   };
 }
 
@@ -157,7 +159,12 @@ function resolveDemoRequest(request: ServiceRequest): ServiceRequest {
     return expired;
   }
   if (nowMs - Date.parse(request.created_at) < RESPOND_AFTER_MS) return request;
-  const eligible = eligibleDemoProviders(request);
+  const openOfferProviders = new Set(
+    get<ServiceOffer[]>(OFFERS_KEY, [])
+      .filter((o) => o.request_id === request.id && o.status === "open")
+      .map((o) => o.provider_id),
+  );
+  const eligible = eligibleDemoProviders(request).filter((p) => openOfferProviders.has(p.id));
   if (eligible.length === 0) {
     const unavailable: ServiceRequest = { ...request, status: "unavailable", updated_at: new Date().toISOString() };
     saveRequest(unavailable);
@@ -185,7 +192,7 @@ function resolveDemoRequest(request: ServiceRequest): ServiceRequest {
   set("bookings", [...bookings, booking]);
   const matched: ServiceRequest = { ...request, status: "matched", booking_id: booking.id, updated_at: nowIso };
   saveRequest(matched);
-  set(OFFERS_KEY, get<ServiceOffer[]>(OFFERS_KEY, []).map((o) => (o.request_id === request.id ? { ...o, status: o.provider_id === winner.id ? "accepted" : "closed", responded_at: o.status === "open" ? nowIso : o.responded_at } : o)));
+  set(OFFERS_KEY, get<ServiceOffer[]>(OFFERS_KEY, []).map((o) => (o.request_id === request.id && o.status === "open" ? { ...o, status: o.provider_id === winner.id ? "accepted" : "closed", responded_at: nowIso } : o)));
   demoNotifyFamily(request.family_id, "booking_confirmed", "A caretaker accepted your request — your booking is confirmed.");
   demoNotifyProvider(winner.id, "booking_confirmed", "You accepted the visit — it is confirmed.");
   return matched;
@@ -321,8 +328,7 @@ async function demo_getOfferForProvider(providerId: string, offerId: string): Pr
   const request = get<ServiceRequest[]>(REQUESTS_KEY, []).find((r) => r.id === offer.request_id);
   if (request) resolveDemoRequest(request);
   const fresh = get<ServiceOffer[]>(OFFERS_KEY, []).find((o) => o.id === offerId);
-  const resolved = get<ServiceRequest[]>(REQUESTS_KEY, []).find((r) => r.id === offer.request_id);
-  if (!fresh || fresh.status !== "open" || resolved?.status !== "open") throw new Error("This offer has closed.");
+  if (!fresh) throw new Error("This offer has closed.");
   return offerView(fresh);
 }
 
@@ -357,7 +363,7 @@ async function demo_acceptOffer(providerId: string, offerId: string): Promise<Bo
   };
   set("bookings", [...get<Booking[]>("bookings", []), booking]);
   saveRequest({ ...resolved, status: "matched", booking_id: booking.id, updated_at: nowIso });
-  set(OFFERS_KEY, get<ServiceOffer[]>(OFFERS_KEY, []).map((o) => (o.request_id === resolved.id ? { ...o, status: o.id === offerId ? "accepted" : "closed", responded_at: o.status === "open" ? nowIso : o.responded_at } : o)));
+  set(OFFERS_KEY, get<ServiceOffer[]>(OFFERS_KEY, []).map((o) => (o.request_id === resolved.id && o.status === "open" ? { ...o, status: o.id === offerId ? "accepted" : "closed", responded_at: nowIso } : o)));
   demoNotifyFamily(resolved.family_id, "booking_confirmed", "A caretaker accepted your request — your booking is confirmed.");
   demoNotifyProvider(providerId, "booking_confirmed", "You accepted the visit — it is confirmed.");
   return booking;
