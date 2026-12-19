@@ -105,7 +105,7 @@ export function BookingDetailScreen({ route, navigation }: Props) {
         <Card>
           <Text style={styles.sectionHead}>Caretaker</Text>
           <Notice>
-            CareKin assigns a verified caretaker — their profile unlocks here as soon as one accepts.
+            EverKin assigns a verified caretaker — their profile unlocks here as soon as one accepts.
           </Notice>
         </Card>
       )}

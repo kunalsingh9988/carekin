@@ -27,7 +27,7 @@ export function AccountScreen() {
   }
 
   function confirmSignOut() {
-    Alert.alert("Sign out", "Sign out of CareKin on this device?", [
+    Alert.alert("Sign out", "Sign out of EverKin on this device?", [
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: () => void signOut() },
     ]);
@@ -44,7 +44,7 @@ export function AccountScreen() {
         <Row label="Role" value={user.role === "family" ? "Finding care" : user.role === "provider" ? "Providing care" : "Admin"} />
       </Card>
       <Card>
-        <SectionTitle>Use CareKin as</SectionTitle>
+        <SectionTitle>Use EverKin as</SectionTitle>
         <Notice>Both sides of your account are kept — switching preserves your profiles and records.</Notice>
         <PrimaryButton
           label={user.role === "family" ? "Switch to providing care" : "Switch to finding care"}

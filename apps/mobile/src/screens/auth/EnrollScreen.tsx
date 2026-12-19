@@ -27,8 +27,8 @@ export function EnrollScreen() {
   return (
     <Screen edges={["top", "bottom"]}>
       <View style={styles.hero}>
-        <Text style={styles.brand}>CareKin</Text>
-        <Text style={styles.tagline}>One last step — how will you use CareKin?</Text>
+        <Text style={styles.brand}>EverKin</Text>
+        <Text style={styles.tagline}>One last step — how will you use EverKin?</Text>
       </View>
       <Card>
         <View style={styles.chips}>

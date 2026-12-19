@@ -66,10 +66,10 @@ function ProfileContent({ user }: { user: CurrentUser }) {
     })().catch(() => { if (active) { setLoading(false); setError("Your care details couldn’t be loaded. Retry before editing."); } });
     return () => { active = false; };
   }, [user.id, user.role, attempt]);
-  const displayName = user.display_name || family?.name || provider?.name || "Your CareKin account";
+  const displayName = user.display_name || family?.name || provider?.name || "Your EverKin account";
   return <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 text-text-primary sm:px-6 sm:py-12">
     <Link href={`/${user.role}`} className="mb-7 inline-flex min-h-tap items-center gap-2 text-sm text-accent-text"><ArrowLeft size={16} />Back to dashboard</Link>
-    <div className="mb-10"><h1 className="text-3xl font-semibold sm:text-4xl">Your profile</h1><p className="mt-3 max-w-2xl text-text-secondary">Your account, your care details, all in one place. Keep them up to date so CareKin works better for you.</p></div>
+    <div className="mb-10"><h1 className="text-3xl font-semibold sm:text-4xl">Your profile</h1><p className="mt-3 max-w-2xl text-text-secondary">Your account, your care details, all in one place. Keep them up to date so EverKin works better for you.</p></div>
     <div className="grid min-w-0 gap-8 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-12">
       <aside className="min-w-0 self-start rounded-lg bg-accent-tint p-6 lg:sticky lg:top-28">
         <AccountAvatar name={displayName} email={user.email} src={user.avatar_url} large />
@@ -80,14 +80,14 @@ function ProfileContent({ user }: { user: CurrentUser }) {
         <nav aria-label="Profile sections" className="mt-6 grid border-t border-border pt-4">
           <a href="#personal" className="min-h-tap py-3 text-sm font-medium">Personal details &amp; photo</a>
           <a href="#care" className="min-h-tap py-3 text-sm font-medium">{user.role === "family" ? "Family & care details" : user.role === "provider" ? "Professional profile" : "Administration"}</a>
-          <a href="#mode" className="min-h-tap py-3 text-sm font-medium">How you use CareKin</a>
+          <a href="#mode" className="min-h-tap py-3 text-sm font-medium">How you use EverKin</a>
           <a href="#security" className="min-h-tap py-3 text-sm font-medium">Sign-in &amp; security</a>
           <a href="#preferences" className="min-h-tap py-3 text-sm font-medium">Preferences &amp; support</a>
         </nav>
         <p className="mt-5 text-sm text-text-secondary">Your account photo is private. It is not an identity or background verification.</p>
       </aside>
       <div className="min-w-0 space-y-10">
-        <section id="personal" className="scroll-mt-32"><h2 className="text-2xl font-semibold">Personal details</h2><p className="mt-2 text-sm text-text-secondary">Only you can edit these account details.</p><PhotoEditor user={user} /><PersonalDetails user={user} initialName={displayName === "Your CareKin account" ? "" : displayName} /></section>
+        <section id="personal" className="scroll-mt-32"><h2 className="text-2xl font-semibold">Personal details</h2><p className="mt-2 text-sm text-text-secondary">Only you can edit these account details.</p><PhotoEditor user={user} /><PersonalDetails user={user} initialName={displayName === "Your EverKin account" ? "" : displayName} /></section>
         <section id="care" className="scroll-mt-32 border-t border-border pt-8">
           <h2 className="mb-3 text-2xl font-semibold">{user.role === "family" ? "Family & care details" : user.role === "provider" ? "Professional profile" : "Administration"}</h2>
           {loading ? <p role="status">Loading care details…</p> : error ? <><p role="alert" className="text-danger">{error}</p><Button variant="secondary" onClick={() => setAttempt(value => value + 1)}>Retry care details</Button></> : user.role === "family" ? family ? <>
@@ -97,7 +97,7 @@ function ProfileContent({ user }: { user: CurrentUser }) {
             <LinkButton href="/family/settings" variant="secondary" className="mt-4">Manage care recipients &amp; consent</LinkButton>
           </> : <><p className="mb-4 text-text-secondary">Add your family and address to finish setting up your care profile.</p><LinkButton href="/family/onboarding">Complete family profile</LinkButton></> : user.role === "provider" ? provider ? <ProviderDetails initial={provider} /> : <><p className="mb-4 text-text-secondary">Introduce yourself and submit your documents to begin the provider review process.</p><LinkButton href="/provider/onboarding">Complete provider profile</LinkButton></> : <><p className="text-text-secondary">Your administrator role is assigned privately. It cannot be changed from this page.</p><div className="mt-4 flex flex-wrap gap-3"><LinkButton href="/admin/verification-queue" variant="secondary">Provider verification queue</LinkButton><LinkButton href="/admin/safety" variant="secondary">Safety reports</LinkButton></div></>}
         </section>
-        <section id="mode" className="scroll-mt-32 border-t border-border pt-8"><h2 className="text-2xl font-semibold">How you use CareKin</h2><ModeSwitch user={user} /></section>
+        <section id="mode" className="scroll-mt-32 border-t border-border pt-8"><h2 className="text-2xl font-semibold">How you use EverKin</h2><ModeSwitch user={user} /></section>
         <section id="security" className="scroll-mt-32 border-t border-border pt-8"><h2 className="text-2xl font-semibold">Sign-in &amp; security</h2>
           <dl className="mt-4 divide-y divide-border text-sm"><Detail label="Email address" value={user.email || "No email on this account"} /><Detail label="Email confirmation" value={user.email ? user.email_verified ? "Confirmed" : "Not confirmed" : "Not applicable"} /><Detail label="Sign-in methods" value={user.auth_providers?.join(", ") || (backendEnabled ? "Not available" : "Demo session")} /><Detail label="Last sign-in" value={date(user.last_sign_in_at)} /><Detail label="Account ID" value={user.id} /></dl>
           <p className="my-4 text-sm text-text-secondary">Google passwords are managed by Google. Open sign-in and choose “Forgot password?” to request email recovery. Delivery depends on the configured email service.</p><LinkButton href="/sign-in" variant="secondary">Email &amp; password help</LinkButton>
@@ -145,7 +145,7 @@ function ModeSwitch({ user }: { user: CurrentUser }) {
   const { busy, error, choose } = useModeSwitch(user);
   if (user.role === "admin") return <p className="mt-2 text-sm text-text-secondary">Administrator access is assigned privately and can&apos;t be changed from this page.</p>;
   return <div className="mt-4">
-    <div role="radiogroup" aria-label="How you use CareKin" className="grid gap-2 sm:grid-cols-2">
+    <div role="radiogroup" aria-label="How you use EverKin" className="grid gap-2 sm:grid-cols-2">
       {MODES.map((m) => <button key={m.role} type="button" role="radio" aria-checked={user.role === m.role} disabled={busy} onClick={() => void choose(m.role)} className={`min-h-tap rounded-lg border p-4 text-left transition-colors ${user.role === m.role ? "border-accent bg-accent-tint" : "border-border hover:border-accent"}`}>
         <span className="font-semibold">{m.label}{busy && user.role !== m.role ? "…" : ""}</span>
         <span className="mt-1 block text-sm text-text-secondary">{m.hint}</span>

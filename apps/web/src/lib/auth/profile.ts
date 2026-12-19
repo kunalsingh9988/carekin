@@ -12,7 +12,7 @@ export function googleAvatarUrl(value: unknown): string | undefined {
 }
 
 export function accountInitials(name?: string, email?: string): string {
-  const words = (name?.trim() || email?.split("@")[0] || "CareKin").split(/\s+/);
+  const words = (name?.trim() || email?.split("@")[0] || "EverKin").split(/\s+/);
   return Array.from(words.length > 1 ? `${Array.from(words[0])[0]}${Array.from(words[words.length - 1])[0]}` : words[0]).slice(0, 2).join("").toLocaleUpperCase();
 }
 

@@ -36,13 +36,13 @@ export default function ProviderApplyPage() {
   }
 
   return (
-    <OnboardingFrame steps={["Meet CareKin", "Your profile", "Documents", "Application review"]} step={1} title="Care is your calling. Let’s take the next step." description="A guided application for elder caregivers and babysitters, with a human review before your profile goes live." image="caregiver-arrival">
+    <OnboardingFrame steps={["Meet EverKin", "Your profile", "Documents", "Application review"]} step={1} title="Care is your calling. Let’s take the next step." description="A guided application for elder caregivers and babysitters, with a human review before your profile goes live." image="caregiver-arrival">
       <div className="text-center">
         <h1 className="text-2xl font-semibold text-text-primary">
           Turn your caregiving experience into steady, dignified work.
         </h1>
         <p className="mt-2 text-text-secondary">
-          CareKin connects verified caregivers and babysitters with families who are ready to pay fairly for
+          EverKin connects verified caregivers and babysitters with families who are ready to pay fairly for
           trustworthy care.
         </p>
       </div>
@@ -62,7 +62,7 @@ export default function ProviderApplyPage() {
       <Card className="flex items-center gap-3">
         <HandCoins className="h-5 w-5 shrink-0 text-accent" />
         <p className="text-sm text-text-secondary">
-          Caregivers on CareKin typically earn ₹500–₹800 per visit, paid directly to your account.
+          Caregivers on EverKin typically earn ₹500–₹800 per visit, paid directly to your account.
         </p>
       </Card>
     </OnboardingFrame>

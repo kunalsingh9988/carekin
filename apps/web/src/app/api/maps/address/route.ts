@@ -3,7 +3,7 @@ import { parseCoordinates } from "@/lib/locations";
 
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
-  if (!sameMapOrigin(request)) return Response.json({ error: "Use address search from the CareKin website." }, { status: 403, headers });
+  if (!sameMapOrigin(request)) return Response.json({ error: "Use address search from the EverKin website." }, { status: 403, headers });
   try {
     const body = await request.text();
     if (body.length > 3000) return Response.json({ error: "Address request is too long." }, { status: 400, headers });

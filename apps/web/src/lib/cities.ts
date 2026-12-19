@@ -23,6 +23,7 @@ export const CITIES: CityInfo[] = [
   { name: "Pune", slug: "pune", neighborhoods: "All areas · development access", live: true, center: { latitude: 18.5204, longitude: 73.8567 } },
   { name: "Ahmedabad", slug: "ahmedabad", neighborhoods: "All areas · development access", live: true, center: { latitude: 23.0225, longitude: 72.5714 } },
   { name: "Jaipur", slug: "jaipur", neighborhoods: "All areas · development access", live: true, center: { latitude: 26.9124, longitude: 75.7873 } },
+  { name: "Raipur", slug: "raipur", neighborhoods: "All areas · development access", live: true, center: { latitude: 21.2514, longitude: 81.6296 } },
 ];
 
 export function getCityBySlug(slug: string): CityInfo | undefined {

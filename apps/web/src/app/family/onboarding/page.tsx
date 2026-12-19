@@ -170,7 +170,7 @@ export default function FamilyOnboardingPage() {
             <label className="flex items-start gap-3 rounded-md border border-border bg-surface-secondary px-4 py-3">
               <input type="checkbox" checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} className="mt-1 h-4 w-4 accent-accent" />
               <span className="text-sm leading-sm text-text-secondary">
-                I&apos;m {name.trim() || "the parent or guardian"}{" "}and I consent to CareKin storing my child&apos;s details
+                I&apos;m {name.trim() || "the parent or guardian"}{" "}and I consent to EverKin storing my child&apos;s details
                 so sitters can be booked for them.
               </span>
             </label>
@@ -192,7 +192,7 @@ export default function FamilyOnboardingPage() {
           <div>
             <h1 className="text-2xl font-bold leading-2xl text-text-primary">You&apos;re all set{name ? `, ${name.split(" ")[0]}` : ""}.</h1>
             <p className="mt-1 text-sm leading-sm text-text-secondary">
-              Every provider on CareKin is ID-checked, police-verified, and interviewed before they appear.
+              Every provider on EverKin is ID-checked, police-verified, and interviewed before they appear.
             </p>
           </div>
 

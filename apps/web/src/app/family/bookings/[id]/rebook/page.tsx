@@ -72,7 +72,7 @@ export default function RebookPage({ params }: { params: Promise<{ id: string }>
       </Card>
 
       <p className="text-sm leading-sm text-text-secondary">
-        Confirm a new visit address, time and quote on the next step. CareKin offers the request to eligible
+        Confirm a new visit address, time and quote on the next step. EverKin offers the request to eligible
         caretakers within 10 km — your previous caretaker may be offered it too if they qualify.
       </p>
 

@@ -16,9 +16,9 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   return (
     <main className="mx-auto flex max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
       <div className="text-center">
-        <h1 className="break-words text-4xl font-bold leading-4xl text-text-primary">Explore CareKin from {locationName}</h1>
+        <h1 className="break-words text-4xl font-bold leading-4xl text-text-primary">Explore EverKin from {locationName}</h1>
         <p className="mt-2 text-text-secondary">
-          {locationName} is open for development testing, along with every other location. Request a service and CareKin matches you with an approved caretaker within 10 km.
+          {locationName} is open for development testing, along with every other location. Request a service and EverKin matches you with an approved caretaker within 10 km.
         </p>
       </div>
 

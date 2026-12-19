@@ -1,4 +1,4 @@
-# CareKin — Product truth
+# EverKin — Product truth
 
 ## What it is
 

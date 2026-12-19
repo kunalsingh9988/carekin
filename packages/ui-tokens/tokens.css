@@ -1,25 +1,25 @@
 /* GENERATED FILE — edit tokens.json and re-run `node scripts/generate-css.mjs`, not this file directly. */
 
 :root {
-  --ck-color-bg-canvas: #FFFFFF;
+  --ck-color-bg-canvas: #FAFCFA;
   --ck-color-surface: #FFFFFF;
-  --ck-color-surface-secondary: #F4F4F5;
-  --ck-color-border: #E4E4E7;
-  --ck-color-text-primary: #0F0F0F;
-  --ck-color-ink: #0F0F0F;
-  --ck-color-text-secondary: #6B6B72;
-  --ck-color-accent: #6E42E5;
-  --ck-color-accent-text: #4F2BB8;
-  --ck-color-accent-tint: #EFE9FF;
-  --ck-color-accent-hover: #4F2BB8;
-  --ck-color-verified: #116E40;
-  --ck-color-highlight: #EFE9FF;
+  --ck-color-surface-secondary: #E6F7EE;
+  --ck-color-border: #D9E8DF;
+  --ck-color-text-primary: #123C2B;
+  --ck-color-ink: #123C2B;
+  --ck-color-text-secondary: #4A6859;
+  --ck-color-accent: #087A47;
+  --ck-color-accent-text: #087A47;
+  --ck-color-accent-tint: #E6F7EE;
+  --ck-color-accent-hover: #065C36;
+  --ck-color-verified: #075F3A;
+  --ck-color-highlight: #FFF3C4;
   --ck-color-danger: #B91C1C;
-  --ck-color-warning: #6B6B72;
-  --ck-color-success-generic: #116E40;
-  --ck-font-display-latin: var(--next-font-bricolage-grotesque), 'Bricolage Grotesque', sans-serif;
+  --ck-color-warning: #4A6859;
+  --ck-color-success-generic: #075F3A;
+  --ck-font-display-latin: var(--next-font-dm-sans), 'DM Sans', sans-serif;
   --ck-font-display-devanagari: var(--next-font-noto-sans-devanagari), 'Noto Sans Devanagari', sans-serif;
-  --ck-font-body-latin: var(--next-font-figtree), 'Figtree', sans-serif;
+  --ck-font-body-latin: var(--next-font-dm-sans), 'DM Sans', sans-serif;
   --ck-font-body-devanagari: var(--next-font-noto-sans-devanagari), 'Noto Sans Devanagari', sans-serif;
   --ck-text-xs: 12px;
   --ck-text-sm: 14px;
@@ -58,59 +58,59 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-  --ck-color-bg-canvas: #0F0F0F;
-  --ck-color-surface: #1A1A1E;
-  --ck-color-surface-secondary: #26262B;
-  --ck-color-border: #333338;
-  --ck-color-text-primary: #F4F4F5;
-  --ck-color-ink: #0F0F0F;
-  --ck-color-text-secondary: #A1A1AA;
-  --ck-color-accent: #6E42E5;
-  --ck-color-accent-text: #A98FF5;
-  --ck-color-accent-hover: #4F2BB8;
-  --ck-color-accent-tint: #2E2350;
-  --ck-color-verified: #4DB57B;
-  --ck-color-highlight: #2E2350;
-  --ck-color-danger: #F08C8C;
-  --ck-color-warning: #A1A1AA;
-  --ck-color-success-generic: #4DB57B;
+  --ck-color-bg-canvas: #0B241A;
+  --ck-color-surface: #163A2B;
+  --ck-color-surface-secondary: #1E4A37;
+  --ck-color-border: #2E5A46;
+  --ck-color-text-primary: #F0F7F3;
+  --ck-color-ink: #123C2B;
+  --ck-color-text-secondary: #A9CDBB;
+  --ck-color-accent: #087A47;
+  --ck-color-accent-text: #4CC98A;
+  --ck-color-accent-hover: #0A6B3F;
+  --ck-color-accent-tint: #1C4A36;
+  --ck-color-verified: #5FDB9F;
+  --ck-color-highlight: #2C5A46;
+  --ck-color-danger: #FFB3B3;
+  --ck-color-warning: #A9CDBB;
+  --ck-color-success-generic: #5FDB9F;
   }
 }
 
 :root[data-theme="dark"] {
-  --ck-color-bg-canvas: #0F0F0F;
-  --ck-color-surface: #1A1A1E;
-  --ck-color-surface-secondary: #26262B;
-  --ck-color-border: #333338;
-  --ck-color-text-primary: #F4F4F5;
-  --ck-color-ink: #0F0F0F;
-  --ck-color-text-secondary: #A1A1AA;
-  --ck-color-accent: #6E42E5;
-  --ck-color-accent-text: #A98FF5;
-  --ck-color-accent-hover: #4F2BB8;
-  --ck-color-accent-tint: #2E2350;
-  --ck-color-verified: #4DB57B;
-  --ck-color-highlight: #2E2350;
-  --ck-color-danger: #F08C8C;
-  --ck-color-warning: #A1A1AA;
-  --ck-color-success-generic: #4DB57B;
+  --ck-color-bg-canvas: #0B241A;
+  --ck-color-surface: #163A2B;
+  --ck-color-surface-secondary: #1E4A37;
+  --ck-color-border: #2E5A46;
+  --ck-color-text-primary: #F0F7F3;
+  --ck-color-ink: #123C2B;
+  --ck-color-text-secondary: #A9CDBB;
+  --ck-color-accent: #087A47;
+  --ck-color-accent-text: #4CC98A;
+  --ck-color-accent-hover: #0A6B3F;
+  --ck-color-accent-tint: #1C4A36;
+  --ck-color-verified: #5FDB9F;
+  --ck-color-highlight: #2C5A46;
+  --ck-color-danger: #FFB3B3;
+  --ck-color-warning: #A9CDBB;
+  --ck-color-success-generic: #5FDB9F;
 }
 
 :root[data-theme="light"] {
-  --ck-color-bg-canvas: #FFFFFF;
+  --ck-color-bg-canvas: #FAFCFA;
   --ck-color-surface: #FFFFFF;
-  --ck-color-surface-secondary: #F4F4F5;
-  --ck-color-border: #E4E4E7;
-  --ck-color-text-primary: #0F0F0F;
-  --ck-color-ink: #0F0F0F;
-  --ck-color-text-secondary: #6B6B72;
-  --ck-color-accent: #6E42E5;
-  --ck-color-accent-text: #4F2BB8;
-  --ck-color-accent-tint: #EFE9FF;
-  --ck-color-accent-hover: #4F2BB8;
-  --ck-color-verified: #116E40;
-  --ck-color-highlight: #EFE9FF;
+  --ck-color-surface-secondary: #E6F7EE;
+  --ck-color-border: #D9E8DF;
+  --ck-color-text-primary: #123C2B;
+  --ck-color-ink: #123C2B;
+  --ck-color-text-secondary: #4A6859;
+  --ck-color-accent: #087A47;
+  --ck-color-accent-text: #087A47;
+  --ck-color-accent-tint: #E6F7EE;
+  --ck-color-accent-hover: #065C36;
+  --ck-color-verified: #075F3A;
+  --ck-color-highlight: #FFF3C4;
   --ck-color-danger: #B91C1C;
-  --ck-color-warning: #6B6B72;
-  --ck-color-success-generic: #116E40;
+  --ck-color-warning: #4A6859;
+  --ck-color-success-generic: #075F3A;
 }

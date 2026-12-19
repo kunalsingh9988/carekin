@@ -1,4 +1,4 @@
-// Only navigate within CareKin, never to a URL supplied by an auth query string.
+// Only navigate within EverKin, never to a URL supplied by an auth query string.
 export function safeNext(value: string | null | undefined, fallback = "/family"): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020]/.test(value)) return fallback;
   try {

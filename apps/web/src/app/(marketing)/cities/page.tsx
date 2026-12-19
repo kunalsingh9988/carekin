@@ -7,7 +7,7 @@ import { CITIES } from "@/lib/cities";
 export default function CitiesPage() {
   return (
     <main className="flex flex-1 flex-col"><section className="bg-surface-secondary px-6 py-10 sm:py-14"><div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_0.8fr] md:items-center"><div><h1 className="text-4xl font-bold leading-4xl tracking-[-0.02em] text-text-primary">Open in every location for testing</h1><p className="mt-4 text-text-secondary">
-          Explore CareKin from any city or area during development. The cities below are shortcuts; your location does not need to be on this list. Provider availability depends on approved profiles.
+          Explore EverKin from any city or area during development. The cities below are shortcuts; your location does not need to be on this list. Provider availability depends on approved profiles.
         </p></div><div className="relative min-h-56 overflow-hidden rounded-2xl"><Image src="/images/carekin/brand-v2/hero-family-care.webp" alt="A family receiving care together at home" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" /></div></div></section><div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-16">
 
       <Link href="/services" className="min-h-tap flex w-fit items-center rounded-md bg-accent px-5 text-sm font-semibold text-white">Find care near you</Link>

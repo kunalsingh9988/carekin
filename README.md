@@ -1,4 +1,4 @@
-# CareKin
+# EverKin
 
 ## Current backend development build — November 2026
 
@@ -34,7 +34,7 @@ babysitters. Single-city launch; the verification-gating rule (a pending or
 rejected provider is never visible to families, guest or authenticated) is
 the one thing that has survived every architecture pivot below unchanged.
 
-**Previous build: frontend-only prototype**, per the "CareKin Full Website
+**Previous build: frontend-only prototype**, per the "EverKin Full Website
 Build Prompt" — guest browsing → signup-at-commitment funnel, no backend, no
 real auth, no real payments. Every "write" persists to browser
 `localStorage` through a typed data-access layer

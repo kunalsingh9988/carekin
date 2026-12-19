@@ -20,13 +20,13 @@ const childFocus = ["Story time and creative play", "Arts, crafts and imaginativ
 export const DEVELOPMENT_PROVIDERS: readonly DevelopmentProvider[] = [
   ...caregivers.map((name,index): DevelopmentProvider => ({
     id:`demo-carekin-caregiver-${String(index+1).padStart(2,"0")}`, name, type:"caregiver",
-    bio:"Fictional elder-care profile for exploring CareKin’s search and profile experience. No real care services are offered.",
+    bio:"Fictional elder-care profile for exploring EverKin’s search and profile experience. No real care services are offered.",
     scene:["elder-care-checkin","caregiver-arrival","hero-family-care","caregiver-walk"][index%4],
     focus:elderFocus[index%elderFocus.length], bookable:false,
   })),
   ...babysitters.map((name,index): DevelopmentProvider => ({
     id:`demo-carekin-babysitter-${String(index+1).padStart(2,"0")}`, name, type:"babysitter",
-    bio:"Fictional childcare profile for exploring CareKin’s search and profile experience. No real childcare services are offered.",
+    bio:"Fictional childcare profile for exploring EverKin’s search and profile experience. No real childcare services are offered.",
     scene:index%2 ? "babysitting-playtime" : "babysitting-storytime",
     focus:childFocus[index%childFocus.length], bookable:false,
   })),

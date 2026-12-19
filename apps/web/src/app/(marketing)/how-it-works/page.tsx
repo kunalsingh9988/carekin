@@ -38,7 +38,7 @@ export default function HowItWorksPage() {
       <div className="flex flex-col items-center gap-1 text-center text-sm text-text-secondary">
         <p className="font-medium text-text-primary">If any step fails, they don&apos;t go live. No exceptions.</p>
         <p className="max-w-md">
-          We&apos;d rather have fewer caregivers on CareKin than one we&apos;re not sure about. That&apos;s also why
+          We&apos;d rather have fewer caregivers on EverKin than one we&apos;re not sure about. That&apos;s also why
           it can take a few days to see new providers in a smaller area — we&apos;re not cutting the process short to
           grow faster.
         </p>

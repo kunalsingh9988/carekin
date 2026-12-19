@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageShell, Notice } from "@/components/workspace/PageShell";
 
 const DOCUMENTS = {
-  privacy: { title: "Privacy information", description: "How the current CareKin prototype handles the information you enter.", sections: [
+  privacy: { title: "Privacy information", description: "How the current EverKin prototype handles the information you enter.", sections: [
     ["The prototype today", "Profiles, demo bookings, messages and support drafts are stored in this browser’s local storage. These demo records are not a shared production database and do not sync across devices."],
     ["Information to avoid entering", "Use fictional details while testing. Do not enter identity numbers, real verification documents, payment credentials, sensitive health details or identifying information about children."],
     ["Images and documents", "Lifestyle scenes are illustrative. Document submission stores a filename and timestamp rather than uploading the actual file. These records do not establish identity or a completed background check."],
@@ -10,7 +10,7 @@ const DOCUMENTS = {
     ["Production notice still required", "Before launch, the business must publish its approved identity and contact details, processing purposes, service-provider disclosures, retention periods, consent and rights-request procedures, and the final privacy notice. Hosting and other infrastructure may process technical request information separately from these demo records."],
   ] },
   terms: { title: "Terms of service", description: "A transparent description of this demo—not an approved agreement for a live care service.", sections: [
-    ["Demo use only", "CareKin currently demonstrates a marketplace for elder care and babysitting. Accounts, verification, booking payments, payouts and administrative actions are simulations. This prototype does not arrange real visits."],
+    ["Demo use only", "EverKin currently demonstrates a marketplace for elder care and babysitting. Accounts, verification, booking payments, payouts and administrative actions are simulations. This prototype does not arrange real visits."],
     ["No real payment or service commitment", "Prices and plan selections demonstrate a booking flow. No actual payment is collected, and a confirmation screen does not guarantee a real caregiver or appointment."],
     ["Respectful testing", "Use fictional details. Do not post abusive content, other people’s private information, real financial credentials or sensitive documents."],
     ["Before a live service launches", "The business must approve the contracting entity, eligibility rules, responsibilities of families and providers, verification standards, service limitations, fees, disputes and applicable agreement terms. None of these are established by this draft page."],

@@ -1,6 +1,12 @@
-# CareKin logo and branded imagery
+# EverKin logo and branded imagery
 
-The November 2026 refresh adds a CareKin embrace/CK mark and a coordinated
+> **Superseded (December 2026):** the product rebranded from CareKin (violet
+> `#6E42E5`, Bricolage Grotesque) to EverKin (emerald `#087A47`/`#16A765`,
+> DM Sans) — see `tokens.json` for live values. The seven generated scenes
+> below still depict the prior violet CareKin uniforms and should be
+> regenerated per `brand-image-prompts.json` (v3 spec).
+
+The November 2026 refresh adds a EverKin embrace/CK mark and a coordinated
 seven-scene photographic library. Existing page composition, typography,
 themes, booking flows, safety behavior and semantic color tokens are preserved.
 
@@ -17,7 +23,7 @@ themes, booking flows, safety behavior and semantic color tokens are preserved.
   tool; no stock assets or API-key fallback were used.
 
 Every depicted care professional wears a violet short-sleeved T-shirt with a
-white CareKin mark/wordmark. Care recipients, children and family members wear
+white EverKin mark/wordmark. Care recipients, children and family members wear
 normal clothes. All people are AI-generated illustrative marketing subjects,
 not actual staff or verified provider portraits. Existing initials avatars and
 verification labels retain that distinction. Uniform branding is not a claim

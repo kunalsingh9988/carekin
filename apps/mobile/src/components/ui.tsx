@@ -13,15 +13,15 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export const colors = {
-  accent: "#2f6f4f",
-  accentSoft: "#e8f2ec",
+  accent: "#087A47",
+  accentSoft: "#E6F7EE",
   danger: "#b3413c",
   warn: "#a05a00",
-  text: "#1c1c1c",
-  textSecondary: "#5f5f5f",
-  border: "#e2e2e2",
+  text: "#123C2B",
+  textSecondary: "#4A6859",
+  border: "#D9E8DF",
   surface: "#ffffff",
-  surfaceAlt: "#f6f6f4",
+  surfaceAlt: "#FAFCFA",
 };
 
 export function Screen({ children, scroll = true, edges = ["bottom"] }: { children: React.ReactNode; scroll?: boolean; edges?: ("top" | "bottom" | "left" | "right")[] }) {
@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
   chipTextSelected: { color: "#fff" },
   status: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: "flex-start" },
   statusText: { fontSize: 12, fontWeight: "700" },
-  toneOk: { backgroundColor: "#e3f1e8" },
-  toneOkText: { color: "#235c3e" },
+  toneOk: { backgroundColor: "#E6F7EE" },
+  toneOkText: { color: "#087A47" },
   toneWarn: { backgroundColor: "#fdf0dd" },
   toneWarnText: { color: "#8a5200" },
   toneDanger: { backgroundColor: "#fbe7e6" },

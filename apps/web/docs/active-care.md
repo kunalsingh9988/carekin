@@ -3,7 +3,7 @@
 ## Scope and routes
 
 This implements the attached Active Care experience inside the existing
-frontend-only CareKin application. It is **not ready for real care delivery**.
+frontend-only EverKin application. It is **not ready for real care delivery**.
 
 - `/family/bookings/[id]/active`: family visit status, optional arrival PIN,
   care/emergency brief, local updates preference, check-out confirmation,
@@ -21,7 +21,7 @@ frontend-only CareKin application. It is **not ready for real care delivery**.
 THESIS: Make the current visit and an immediate, equal path to safety legible
 to both participants, without claiming that a local prototype can protect them.
 
-OWN-WORLD: Preserve CareKin's existing semantic palette, typography, small
+OWN-WORLD: Preserve EverKin's existing semantic palette, typography, small
 corners, controls, light/dark themes and workspace layout. No visual rebrand.
 Provider initials are explicitly not a verified photograph. Generated lifestyle
 images are not identity evidence and are not used as provider portraits here.
@@ -77,7 +77,7 @@ Use fictional data only. Multiple devices do not share state.
 
 ## Deliberately not represented as live services
 
-- `tel:112` is a direct emergency dial link. CareKin dispatches nobody.
+- `tel:112` is a direct emergency dial link. EverKin dispatches nobody.
 - Masked calling and staffed urgent support are not connected. Their actions
   explain that limitation instead of exposing personal numbers or inventing a
   support number.

@@ -17,12 +17,16 @@ import type {
   VerificationReview,
 } from "./types";
 
-const SEED_FLAG_KEY = "seededV3";
-const PRIOR_SEED_FLAGS = ["seededV2"];
+const SEED_FLAG_KEY = "seededV4";
+const PRIOR_SEED_FLAGS = ["seededV2", "seededV3"];
 
 // Koramangala, Bengaluru — same pilot-neighborhood cluster used throughout
 // the earlier build prompts, kept for continuity.
 const CENTER = { lat: 12.9352, lng: 77.6146 };
+// Regional demo clusters so the matching funnel can be tested outside
+// Bengaluru: Raipur (Chhattisgarh) and Ahmedabad (Gujarat) city centers.
+const RAIPUR = { lat: 21.2514, lng: 81.6296 };
+const AHMEDABAD = { lat: 23.0225, lng: 72.5714 };
 function jitter(base: number, spreadKm: number): number {
   const spreadDeg = spreadKm / 111; // ~111km per degree of latitude
   return base + (Math.random() * 2 - 1) * spreadDeg;
@@ -71,12 +75,109 @@ function seedProviderAvailability(providerIds: string[]) {
   set("availability", availability);
 }
 
+// Approved bookable providers outside Bengaluru — appended in the fresh seed
+// AND by the upgrade path so existing testers get them too.
+const REGIONAL_PROVIDERS: { name: string; type: "caregiver" | "babysitter"; center: { lat: number; lng: number } }[] = [
+  // Raipur, Chhattisgarh
+  { name: "Rakesh Sahu", type: "caregiver", center: RAIPUR },
+  { name: "Chhaya Dewangan", type: "caregiver", center: RAIPUR },
+  { name: "Sunanda Tiwari", type: "babysitter", center: RAIPUR },
+  // Ahmedabad, Gujarat
+  { name: "Hiren Patel", type: "caregiver", center: AHMEDABAD },
+  { name: "Falguni Shah", type: "caregiver", center: AHMEDABAD },
+  { name: "Jyoti Mehta", type: "babysitter", center: AHMEDABAD },
+];
+
+function pushProvider(
+  providers: Provider[],
+  verificationReviews: VerificationReview[],
+  documents: ProviderDocument[],
+  now: string,
+  idx: number,
+  name: string,
+  type: "caregiver" | "babysitter",
+  status: "pending" | "approved" | "rejected",
+  center: { lat: number; lng: number } = CENTER,
+) {
+  const id = `seed-provider-${idx}`;
+  const phone = `+9198200${String(10000 + idx).slice(-5)}`;
+  providers.push({
+    id,
+    user_id: `seed-provider-user-${idx}`,
+    type,
+    name,
+    phone,
+    bio:
+      type === "caregiver"
+        ? "Experienced with elder mobility assistance and daily living support."
+        : "Early-childhood focused, comfortable with infants and toddlers.",
+    service_radius_km: 5 + (idx % 3),
+    latitude: jitter(center.lat, 3),
+    longitude: jitter(center.lng, 3),
+    verification_status: status,
+    photo_seed: name,
+    created_at: now,
+    updated_at: now,
+  });
+
+  verificationReviews.push({
+    id: `seed-review-${idx}-1`,
+    provider_id: id,
+    from_status: null,
+    to_status: "pending",
+    reviewed_by: null,
+    reason: "Application submitted",
+    created_at: now,
+  });
+
+  if (status !== "pending") {
+    verificationReviews.push({
+      id: `seed-review-${idx}-2`,
+      provider_id: id,
+      from_status: "pending",
+      to_status: status,
+      reviewed_by: "seed-admin-user",
+      reason: status === "approved" ? "KYC and police verification clear." : "Police verification flagged an unresolved case.",
+      created_at: now,
+    });
+  }
+
+  documents.push(
+    { id: `seed-doc-${idx}-1`, provider_id: id, type: "id_proof", filename: "aadhaar-card.pdf", status: status === "approved" ? "verified" : "pending", uploaded_at: now },
+    { id: `seed-doc-${idx}-2`, provider_id: id, type: "address_proof", filename: "address-proof.pdf", status: status === "approved" ? "verified" : "pending", uploaded_at: now },
+  );
+}
+
+// Adds any missing regional providers (by id) to the stored collections.
+// Ids 17-22 continue the fresh seed's sequence (1-16 are the Bengaluru
+// cluster), so upgraded installs produce the same rows.
+function ensureRegionalProviders() {
+  const providers = get<Provider[]>("providers", []);
+  const verificationReviews = get<VerificationReview[]>("verificationReviews", []);
+  const documents = get<ProviderDocument[]>("providerDocuments", []);
+  const now = new Date().toISOString();
+  const existingIds = new Set(providers.map((p) => p.id));
+  const seedIds = REGIONAL_PROVIDERS.map((_, i) => `seed-provider-${17 + i}`);
+  if (seedIds.every((id) => existingIds.has(id))) return;
+  REGIONAL_PROVIDERS.forEach((regional, i) => {
+    const idx = 17 + i;
+    if (!existingIds.has(`seed-provider-${idx}`)) {
+      pushProvider(providers, verificationReviews, documents, now, idx, regional.name, regional.type, "approved", regional.center);
+    }
+  });
+  set("providers", providers);
+  set("verificationReviews", verificationReviews);
+  set("providerDocuments", documents);
+  seedProviderAvailability(REGIONAL_PROVIDERS.map((_, i) => `seed-provider-${17 + i}`));
+}
+
 export function seedIfNeeded(): void {
   if (isSeeded()) return;
 
   // Upgrade path: already-seeded installs keep all tester data and only get
   // the new fixtures this seed version introduced.
   if (PRIOR_SEED_FLAGS.some((flag) => get<boolean>(flag, false))) {
+    ensureRegionalProviders();
     seedProviderAvailability(get<Provider[]>("providers", []).map((p) => p.id));
     set(SEED_FLAG_KEY, true);
     return;
@@ -157,71 +258,20 @@ export function seedIfNeeded(): void {
   const verificationReviews: VerificationReview[] = [];
   const documents: ProviderDocument[] = [];
 
-  function pushProvider(
-    idx: number,
-    name: string,
-    type: "caregiver" | "babysitter",
-    status: "pending" | "approved" | "rejected",
-  ) {
-    const id = `seed-provider-${idx}`;
-    const phone = `+9198200${String(10000 + idx).slice(-5)}`;
-    providers.push({
-      id,
-      user_id: `seed-provider-user-${idx}`,
-      type,
-      name,
-      phone,
-      bio:
-        type === "caregiver"
-          ? "Experienced with elder mobility assistance and daily living support."
-          : "Early-childhood focused, comfortable with infants and toddlers.",
-      service_radius_km: 5 + (idx % 3),
-      latitude: jitter(CENTER.lat, 3),
-      longitude: jitter(CENTER.lng, 3),
-      verification_status: status,
-      photo_seed: name,
-      created_at: now,
-      updated_at: now,
-    });
-
-    verificationReviews.push({
-      id: `seed-review-${idx}-1`,
-      provider_id: id,
-      from_status: null,
-      to_status: "pending",
-      reviewed_by: null,
-      reason: "Application submitted",
-      created_at: now,
-    });
-
-    if (status !== "pending") {
-      verificationReviews.push({
-        id: `seed-review-${idx}-2`,
-        provider_id: id,
-        from_status: "pending",
-        to_status: status,
-        reviewed_by: "seed-admin-user",
-        reason: status === "approved" ? "KYC and police verification clear." : "Police verification flagged an unresolved case.",
-        created_at: now,
-      });
-    }
-
-    documents.push(
-      { id: `seed-doc-${idx}-1`, provider_id: id, type: "id_proof", filename: "aadhaar-card.pdf", status: status === "approved" ? "verified" : "pending", uploaded_at: now },
-      { id: `seed-doc-${idx}-2`, provider_id: id, type: "address_proof", filename: "address-proof.pdf", status: status === "approved" ? "verified" : "pending", uploaded_at: now },
-    );
-  }
-
   let idx = 1;
+  const push = (name: string, type: "caregiver" | "babysitter", status: "pending" | "approved" | "rejected", center?: { lat: number; lng: number }) =>
+    pushProvider(providers, verificationReviews, documents, now, idx++, name, type, status, center);
   // 8 approved caregivers, 2 approved babysitters = 10 approved
-  CAREGIVER_NAMES.slice(0, 8).forEach((n) => pushProvider(idx++, n, "caregiver", "approved"));
-  BABYSITTER_NAMES.slice(0, 2).forEach((n) => pushProvider(idx++, n, "babysitter", "approved"));
+  CAREGIVER_NAMES.slice(0, 8).forEach((n) => push(n, "caregiver", "approved"));
+  BABYSITTER_NAMES.slice(0, 2).forEach((n) => push(n, "babysitter", "approved"));
   // 2 pending caregivers, 2 pending babysitters = 4 pending
-  CAREGIVER_NAMES.slice(8, 10).forEach((n) => pushProvider(idx++, n, "caregiver", "pending"));
-  BABYSITTER_NAMES.slice(2, 4).forEach((n) => pushProvider(idx++, n, "babysitter", "pending"));
+  CAREGIVER_NAMES.slice(8, 10).forEach((n) => push(n, "caregiver", "pending"));
+  BABYSITTER_NAMES.slice(2, 4).forEach((n) => push(n, "babysitter", "pending"));
   // 1 rejected caregiver, 1 rejected babysitter = 2 rejected
-  pushProvider(idx++, "Vinod Shetty", "caregiver", "rejected");
-  BABYSITTER_NAMES.slice(4, 5).forEach((n) => pushProvider(idx++, n, "babysitter", "rejected"));
+  push("Vinod Shetty", "caregiver", "rejected");
+  BABYSITTER_NAMES.slice(4, 5).forEach((n) => push(n, "babysitter", "rejected"));
+  // Regional clusters (Raipur, Ahmedabad) — approved + bookable
+  REGIONAL_PROVIDERS.forEach((r) => push(r.name, r.type, "approved", r.center));
 
   set("providers", providers);
   set("verificationReviews", verificationReviews);

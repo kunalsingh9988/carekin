@@ -46,7 +46,7 @@ export function ProviderSelfView({ id }: { id: string }) {
               {avgRating.toFixed(1)} · {reviews.length} visit{reviews.length === 1 ? "" : "s"}
             </p>
           ) : (
-            <p className="mt-1 text-sm text-text-secondary">New to CareKin</p>
+            <p className="mt-1 text-sm text-text-secondary">New to EverKin</p>
           )}
         </div>
       </div>

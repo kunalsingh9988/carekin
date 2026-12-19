@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const service = getService(slug);
   if (!service) return {};
-  return { title: `${service.title} | CareKin`, description: service.description };
+  return { title: `${service.title} | EverKin`, description: service.description };
 }
 
 // The service detail a family reviews before requesting. Pricing shown here

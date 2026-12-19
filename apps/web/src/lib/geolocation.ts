@@ -13,7 +13,7 @@ export function locationErrorMessage(error: unknown): string {
   const reason = error instanceof LocationFailure ? error.reason : "unavailable";
   if (reason === "denied") return "Location access is blocked. Open this site's settings beside the address bar, allow Location, then try again. Your device's Location Services must also be on.";
   if (reason === "timeout") return "Finding your location took too long. Try again, or choose a city or enter coordinates.";
-  if (reason === "insecure") return "Location requires a secure connection. Open CareKin using https://, then try again.";
+  if (reason === "insecure") return "Location requires a secure connection. Open EverKin using https://, then try again.";
   if (reason === "unsupported") return "This browser does not support location access. Try another browser, or choose a city or enter coordinates.";
   return "Your device couldn’t determine your location. Turn on Location Services for your browser in your device settings, then try again. You can also choose a city or enter coordinates.";
 }

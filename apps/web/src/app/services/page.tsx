@@ -7,8 +7,8 @@ import { SERVICES } from "@/lib/services";
 import { ReferralCapture } from "@/components/services/ReferralCapture";
 
 export const metadata: Metadata = {
-  title: "Care services | CareKin",
-  description: "Request verified home care by service — elder care and babysitting. CareKin matches you with an available caretaker within 10 km.",
+  title: "Care services | EverKin",
+  description: "Request verified home care by service — elder care and babysitting. EverKin matches you with an available caretaker within 10 km.",
 };
 
 // Public, guest-accessible: families discover a SERVICE here. Caretaker
@@ -23,7 +23,7 @@ export default function ServicesPage() {
         <div className="max-w-2xl">
           <h1 className="text-3xl font-bold leading-3xl text-text-primary sm:text-4xl sm:leading-4xl">Find the right care, close to home.</h1>
           <p className="mt-3 text-base leading-base text-text-secondary">
-            Choose the service your family needs. Tell us when and where — CareKin offers your request to verified,
+            Choose the service your family needs. Tell us when and where — EverKin offers your request to verified,
             available caretakers within 10 km and confirms the first one who accepts.
           </p>
         </div>
@@ -63,7 +63,7 @@ export default function ServicesPage() {
       <p className="text-sm leading-sm text-text-secondary">
         Looking to provide care instead?{" "}
         <Link href="/provider/apply" className="font-semibold text-accent-text underline underline-offset-4">
-          Apply to become a CareKin caretaker
+          Apply to become a EverKin caretaker
         </Link>
       </p>
     </main>

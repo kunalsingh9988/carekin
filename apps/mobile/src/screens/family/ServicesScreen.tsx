@@ -14,7 +14,7 @@ export function ServicesScreen({ navigation }: Props) {
   return (
     <Screen edges={[]}>
       <Notice>
-        Tell us the service and the visit — CareKin offers it to verified caretakers nearby and the first acceptance
+        Tell us the service and the visit — EverKin offers it to verified caretakers nearby and the first acceptance
         confirms your booking.
       </Notice>
       {SERVICES.map((service) => (

@@ -67,7 +67,7 @@ export default function RequestConsentPage({ params }: { params: Promise<{ slug:
 
       <Card className="flex flex-col gap-4">
         <p className="text-sm text-text-primary">
-          CareKin will use {childName}&apos;s name, age, and care notes only to arrange and manage this booking. You
+          EverKin will use {childName}&apos;s name, age, and care notes only to arrange and manage this booking. You
           can withdraw this consent at any time from your account settings.
         </p>
         <label className="flex items-start gap-2 text-sm text-text-primary">

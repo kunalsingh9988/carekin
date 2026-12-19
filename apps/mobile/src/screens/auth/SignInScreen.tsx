@@ -49,7 +49,7 @@ export function SignInScreen() {
   return (
     <Screen edges={["top", "bottom"]}>
       <View style={styles.hero}>
-        <Text style={styles.brand}>CareKin</Text>
+        <Text style={styles.brand}>EverKin</Text>
         <Text style={styles.tagline}>
           {mode === "signup" ? "Create your account" : mode === "recover" ? "Reset your password" : "Welcome back"}
         </Text>

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CareKin",
+    "name": "EverKin",
     "slug": "carekin",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,7 +25,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "CareKin uses your location to find nearby verified caregivers and to set your service area."
+          "locationWhenInUsePermission": "EverKin uses your location to find nearby verified caregivers and to set your service area."
         }
       ]
     ]

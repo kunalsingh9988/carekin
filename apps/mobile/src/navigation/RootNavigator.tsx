@@ -17,7 +17,7 @@ export function RootNavigator() {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.accent} size="large" />
-        <Text style={styles.brand}>CareKin</Text>
+        <Text style={styles.brand}>EverKin</Text>
       </View>
     );
   }

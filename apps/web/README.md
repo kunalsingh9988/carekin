@@ -1,4 +1,4 @@
-# CareKin web
+# EverKin web
 
 ## Supabase backend mode
 
@@ -33,7 +33,7 @@ This is **unmonitored, browser-local demo functionality**, not an emergency
 response service. Server timestamps, secure reporting, staffed support, masked
 calling and live trusted-contact sharing remain required before real launch.
 
-Per the "CareKin Full Website Build Prompt": guest browsing → signup-at-
+Per the "EverKin Full Website Build Prompt": guest browsing → signup-at-
 commitment funnel. No backend, no real auth, no real payments — every
 "write" persists to browser `localStorage` through a typed data-access
 layer (`src/lib/storage/`), structured so swapping it for Supabase later

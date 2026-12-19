@@ -1,4 +1,4 @@
-# CareKin — Design system
+# EverKin — Design system
 
 Visual world pinned by the supplied **Urban Company brand guidelines
 v1.0** (calm monochrome surfaces, one confident violet, photography
@@ -59,12 +59,12 @@ documented stand-in).
 
 ## Components
 
-- Brand lockup: CareKin's violet embrace/CK mark and wordmark, shared through
+- Brand lockup: EverKin's violet embrace/CK mark and wordmark, shared through
   `BrandLogo` in navigation, footer, authentication and onboarding. Transparent
   master artwork reverses to white in dark mode. The standalone mark supplies
   browser and home-screen icons. See `docs/brand-refresh.md` for assets/prompts.
 - Photography: the versioned seven-scene `images/carekin/brand-v2` library uses
-  violet CareKin T-shirts for every depicted care professional. All scenes are
+  violet EverKin T-shirts for every depicted care professional. All scenes are
   AI-generated and illustrative, not provider identity evidence; initials
   avatars remain the stand-in for missing actual provider portraits.
 

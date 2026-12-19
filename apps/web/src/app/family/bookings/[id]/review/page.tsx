@@ -63,7 +63,7 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
         <h1 className="text-xl font-semibold text-text-primary">Thank you — this helps other families choose with confidence.</h1>
         <Card className="flex flex-col gap-2">
           <p className="text-sm text-text-primary">
-            Loved your experience? Share CareKin with a friend and you&apos;ll both get ₹{(REFERRAL_BONUS_PAISE / 100).toFixed(0)}{" "}
+            Loved your experience? Share EverKin with a friend and you&apos;ll both get ₹{(REFERRAL_BONUS_PAISE / 100).toFixed(0)}{" "}
             off.
           </p>
           <Link href="/family/referrals" className="min-h-tap flex items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">

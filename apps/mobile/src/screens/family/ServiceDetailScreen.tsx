@@ -35,14 +35,14 @@ export function ServiceDetailScreen({ route, navigation }: Props) {
         <Text style={styles.meta}>
           {service.durations.map((d) => `${d} hour${d > 1 ? "s" : ""}`).join("  ·  ")}
         </Text>
-        <Text style={styles.meta}>Pricing is confirmed by CareKin before your request is sent — nothing is booked until you approve the quote.</Text>
+        <Text style={styles.meta}>Pricing is confirmed by EverKin before your request is sent — nothing is booked until you approve the quote.</Text>
       </Card>
       <PrimaryButton
         label="Request this service"
         onPress={() => navigation.navigate("RequestService", { slug: service.slug })}
       />
       <Notice>
-        CareKin assigns the caretaker — profiles unlock only after one accepts. Requests go to verified caretakers
+        EverKin assigns the caretaker — profiles unlock only after one accepts. Requests go to verified caretakers
         within 10 km of your visit address.
       </Notice>
     </Screen>
