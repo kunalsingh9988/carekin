@@ -1,29 +1,58 @@
-import type { UserRole } from "@carekin/shared-types";
+import type { NavigatorScreenParams } from "@react-navigation/native";
+import type { ServiceSlug } from "../api/services";
 
 export type AuthStackParamList = {
-  PhoneEntry: undefined;
-  OtpVerify: { phone: string; role: UserRole };
+  SignIn: undefined;
 };
 
-export type FamilyOnboardingStackParamList = {
-  FamilyProfile: undefined;
-  CareRecipient: undefined;
+// Family — each tab hosts its own stack so deep screens keep the tab bar.
+export type FamilyServicesStackParamList = {
+  Services: undefined;
+  ServiceDetail: { slug: ServiceSlug };
+  RequestService: { slug: ServiceSlug; recipientId?: string };
 };
 
-export type ProviderOnboardingStackParamList = {
-  ProviderProfile: undefined;
-  DocumentUpload: undefined;
+export type FamilyRequestsStackParamList = {
+  Requests: undefined;
+  RequestDetail: { id: string };
+  RequestEdit: { id: string };
 };
 
-export type FamilyStackParamList = {
-  Search: undefined;
-  ProviderDetail: { providerId: string; type: string; bio: string | null; distanceKm: number };
-  Booking: { providerId: string };
+export type FamilyBookingsStackParamList = {
+  Bookings: undefined;
+  BookingDetail: { id: string };
   Chat: { bookingId: string };
 };
 
-export type ProviderStackParamList = {
-  ProviderHome: undefined;
-  ProviderBookings: undefined;
-  ProviderPayouts: undefined;
+export type FamilyTabParamList = {
+  FindCare: NavigatorScreenParams<FamilyServicesStackParamList>;
+  RequestsTab: NavigatorScreenParams<FamilyRequestsStackParamList>;
+  BookingsTab: NavigatorScreenParams<FamilyBookingsStackParamList>;
+  Account: undefined;
+};
+
+export type FamilyOnboardingStackParamList = {
+  FamilyOnboarding: undefined;
+};
+
+// Provider
+export type ProviderOffersStackParamList = {
+  Offers: undefined;
+  OfferDetail: { id: string };
+};
+
+export type ProviderJobsStackParamList = {
+  Jobs: undefined;
+  JobDetail: { id: string };
+  Chat: { bookingId: string };
+};
+
+export type ProviderTabParamList = {
+  OffersTab: undefined;
+  JobsTab: undefined;
+  Account: undefined;
+};
+
+export type ProviderOnboardingStackParamList = {
+  ProviderOnboarding: undefined;
 };

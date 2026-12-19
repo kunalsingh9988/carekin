@@ -1,16 +1,14 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { AuthStackParamList } from "./types";
-import { PhoneEntryScreen } from "../screens/auth/PhoneEntryScreen";
-import { OtpVerifyScreen } from "../screens/auth/OtpVerifyScreen";
+import { SignInScreen } from "../screens/auth/SignInScreen";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerBackTitle: "Back" }}>
-      <Stack.Screen name="PhoneEntry" component={PhoneEntryScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="OtpVerify" component={OtpVerifyScreen} options={{ title: "Verify" }} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="SignIn" component={SignInScreen} />
     </Stack.Navigator>
   );
 }

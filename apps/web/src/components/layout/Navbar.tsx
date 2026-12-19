@@ -12,9 +12,9 @@ import { ThemeToggle } from "./ThemeToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { AccountAvatar } from "@/components/ui/AccountAvatar";
 
-// /search is public (Section 5.1) — always shown, not gated behind login.
+// The service catalogue is public — always shown, not gated behind login.
 const PUBLIC_LINKS = [
-  { href: "/search", label: "Find care" },
+  { href: "/services", label: "Find care" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/cities", label: "Cities" },
@@ -32,6 +32,7 @@ const ROLE_LINKS: Record<CurrentUser["role"], { href: string; label: string }[]>
   ],
   provider: [
     { href: "/provider", label: "Dashboard" },
+    { href: "/provider/offers", label: "Offers" },
     { href: "/provider/bookings", label: "Bookings" },
     { href: "/provider/availability", label: "Availability" },
     { href: "/provider/verification-status", label: "Verification" },
@@ -112,7 +113,7 @@ export function Navbar() {
               Log in
             </button>
           )}
-          {!user && <Link href="/search" className="hidden min-h-tap items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:inline-flex">Find care <ArrowRight className="h-4 w-4" /></Link>}
+          {!user && <Link href="/services" className="hidden min-h-tap items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:inline-flex">Find care <ArrowRight className="h-4 w-4" /></Link>}
           <button
             onClick={() => setMenuOpen((o) => !o)}
             className="flex min-h-tap min-w-tap items-center justify-center xl:hidden"

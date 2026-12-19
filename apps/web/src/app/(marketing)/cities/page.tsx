@@ -10,7 +10,7 @@ export default function CitiesPage() {
           Explore CareKin from any city or area during development. The cities below are shortcuts; your location does not need to be on this list. Provider availability depends on approved profiles.
         </p></div><div className="relative min-h-56 overflow-hidden rounded-2xl"><Image src="/images/carekin/brand-v2/hero-family-care.webp" alt="A family receiving care together at home" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" /></div></div></section><div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-16">
 
-      <form action="/search" className="flex flex-col gap-3"><label className="flex flex-col gap-2 text-sm font-medium">Your city or area<input name="area" required maxLength={200} placeholder="Enter any city or area" className="min-h-tap rounded-md border border-border bg-surface px-3 text-base text-text-primary" /></label><button type="submit" className="min-h-tap rounded-md bg-accent px-5 text-sm font-semibold text-white">Browse from this location</button></form>
+      <Link href="/services" className="min-h-tap flex w-fit items-center rounded-md bg-accent px-5 text-sm font-semibold text-white">Find care near you</Link>
       <div className="flex flex-col gap-3">
         {CITIES.map((city) => {
           const content = (

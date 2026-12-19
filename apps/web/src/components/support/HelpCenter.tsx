@@ -5,8 +5,8 @@ import { PageShell } from "@/components/workspace/PageShell";
 import { TextField } from "@/components/ui/FormField";
 
 const ANSWERS = [
-  { category: "Finding care", question: "Can I browse before creating an account?", answer: "Yes. Search and approved provider profiles are public. Choose a visit before the signup step.", href: "/search", action: "Find care" },
-  { category: "Finding care", question: "What does verified mean in this demo?", answer: "Only profiles marked approved appear in search. Documents and checks are simulated in this prototype; an approved demo profile is not evidence of a real background check.", href: "/how-it-works", action: "About the care journey" },
+  { category: "Finding care", question: "Can I browse before creating an account?", answer: "Yes. The service catalogue is public. Tell us the service, visit address and time — CareKin then matches you with a verified caretaker within 10 km.", href: "/services", action: "Find care" },
+  { category: "Finding care", question: "What does verified mean in this demo?", answer: "Only approved caretakers can accept your request. Documents and checks are simulated in this prototype; an approved demo profile is not evidence of a real background check.", href: "/how-it-works", action: "About the care journey" },
   { category: "Bookings", question: "Where can I see or change a visit?", answer: "Open My bookings, select a visit, and use its available actions. Only future requested or confirmed visits can be rescheduled in the demo.", href: "/family/bookings", action: "My bookings" },
   { category: "Bookings", question: "How do weekly care plans work?", answer: "Choosing a weekly plan in checkout creates a demo plan after simulated payment. You can pause, resume or cancel its local record. Automatic billing and future visit generation are not connected.", href: "/family/plans", action: "My care plans" },
   { category: "Payments", question: "Will I be charged when I book?", answer: "No. Checkout, receipts and provider payouts are simulated. Do not enter real card or bank information.", href: "/pricing", action: "View demo pricing" },

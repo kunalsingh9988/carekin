@@ -17,7 +17,8 @@ import type {
   VerificationReview,
 } from "./types";
 
-const SEED_FLAG_KEY = "seededV2";
+const SEED_FLAG_KEY = "seededV3";
+const PRIOR_SEED_FLAGS = ["seededV2"];
 
 // Koramangala, Bengaluru — same pilot-neighborhood cluster used throughout
 // the earlier build prompts, kept for continuity.
@@ -61,8 +62,25 @@ export function isSeeded(): boolean {
   return get<boolean>(SEED_FLAG_KEY, false);
 }
 
+// Seeded providers need an availability record before the demo matcher can
+// offer them visits (mirrors carekin.availability on the server).
+function seedProviderAvailability(providerIds: string[]) {
+  const availability = get<Record<string, { day: number; enabled: boolean; start: string; end: string }[]>>("availability", {});
+  const days = Array.from({ length: 7 }, (_, day) => ({ day, enabled: true, start: "07:00", end: "21:00" }));
+  for (const id of providerIds) if (!availability[id]) availability[id] = days;
+  set("availability", availability);
+}
+
 export function seedIfNeeded(): void {
   if (isSeeded()) return;
+
+  // Upgrade path: already-seeded installs keep all tester data and only get
+  // the new fixtures this seed version introduced.
+  if (PRIOR_SEED_FLAGS.some((flag) => get<boolean>(flag, false))) {
+    seedProviderAvailability(get<Provider[]>("providers", []).map((p) => p.id));
+    set(SEED_FLAG_KEY, true);
+    return;
+  }
 
   const now = new Date().toISOString();
 
@@ -208,6 +226,7 @@ export function seedIfNeeded(): void {
   set("providers", providers);
   set("verificationReviews", verificationReviews);
   set("providerDocuments", documents);
+  seedProviderAvailability(providers.map((p) => p.id));
 
   // --- Bookings across statuses, using the first two approved providers ---
   const approvedIds = providers.filter((p) => p.verification_status === "approved").map((p) => p.id);

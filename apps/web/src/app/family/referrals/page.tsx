@@ -27,7 +27,7 @@ export default function ReferralsPage() {
   if (error) return <LoadError error={error} />;
 
   const bonus = (REFERRAL_BONUS_PAISE / 100).toFixed(0);
-  const link = code ? `${typeof window !== "undefined" ? window.location.origin : ""}/search?ref=${code}` : "";
+  const link = code ? `${typeof window !== "undefined" ? window.location.origin : ""}/services?ref=${code}` : "";
 
   function handleCopy() {
     if (!link) return;

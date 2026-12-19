@@ -7,10 +7,10 @@ export default function HowItWorksPage() {
   return (
     <main className="flex flex-1 flex-col">
       <section className="bg-surface-secondary px-6 py-10 sm:py-14"><div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_0.9fr] md:items-center"><div><h1 className="text-4xl font-bold leading-4xl tracking-[-0.02em] text-text-primary">Trust isn&apos;t a feature here. It&apos;s the whole product.</h1><p className="mt-4 text-text-secondary">
-          Before anyone appears in a search result, they&apos;ve been through four separate checks — not just a
+          Before anyone can accept a booking, they&apos;ve been through four separate checks — not just a
           background-check API call.
-        </p><Link href="/search" className="mt-5 inline-block text-sm font-semibold text-accent-text">
-          See who&apos;s verified near you →
+        </p><Link href="/services" className="mt-5 inline-block text-sm font-semibold text-accent-text">
+          Find verified care near you →
         </Link></div><div className="relative min-h-64 overflow-hidden rounded-2xl"><Image src="/images/carekin/brand-v2/caregiver-arrival.webp" alt="A caregiver arriving at a family home" fill sizes="(max-width: 768px) 100vw, 45vw" className="object-cover" /></div></div></section>
 
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-16">
@@ -45,10 +45,10 @@ export default function HowItWorksPage() {
       </div>
 
       <Link
-        href="/search"
+        href="/services"
         className="min-h-tap mx-auto flex items-center rounded-md bg-accent px-6 text-base font-semibold text-white transition-colors hover:bg-accent-hover"
       >
-        See who&apos;s verified near you
+        Find care near you
       </Link>
       </div>
     </main>

@@ -38,6 +38,6 @@ describe("fictional development provider catalog",()=>{
     expect(html).not.toContain('href="/book/');
     expect(html).not.toContain("Verified");
     expect(html).toContain("Bookings are disabled");
-    expect(html).toContain("AI-generated illustration");
+    expect(html).not.toContain("AI-generated");
   });
 });

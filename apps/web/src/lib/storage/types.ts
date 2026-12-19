@@ -105,11 +105,16 @@ export type BookingStatus = "requested" | "confirmed" | "in_progress" | "complet
 export interface Booking {
   id: string;
   family_id: string;
-  provider_id: string;
+  // Null in family-facing responses while the request is unassigned — a
+  // caretaker's identity is only revealed after an acceptance commits.
+  provider_id: string | null;
   care_recipient_id: string;
   type: BookingType;
   status: BookingStatus;
   scheduled_at: string;
+  // A new time proposed by the family, awaiting the caretaker's agreement —
+  // the committed booking stays untouched until they accept.
+  pending_scheduled_at?: string | null;
   duration_hours: number;
   amount_paise: number;
   commission_paise: number;
@@ -190,21 +195,72 @@ export interface Dispute {
   resolved_at: string | null;
 }
 
-// Session-scoped only — a guest's booking selection before they have an
-// account (Guardrails: "guest state must survive the signup gate"). Lives
-// in lib/storage/session.ts, not the repositories above, and is never
-// itself a real domain record.
-export interface PendingBooking {
-  providerId: string;
-  type: BookingType;
-  frequency?: SubscriptionFrequency;
-  visitsPerWeek?: number;
-  scheduledDate: string;
-  scheduledTime: string;
-  durationHours: number;
-  amountPaise: number;
-  careRecipientId?: string;
-  createdAt: string;
+// ── Service-request dispatch ────────────────────────────────────────────
+// A family requests a service + slot; the backend offers it to eligible
+// caretakers and the first valid acceptance creates the confirmed booking.
+// The request row carries NO provider id — matching is server-owned.
+
+export type ServiceRequestStatus = "open" | "matched" | "unavailable" | "expired" | "withdrawn";
+
+export interface ServiceRequest {
+  id: string;
+  family_id: string;
+  care_recipient_id: string;
+  service: ProviderType;
+  address: string;
+  latitude: number;
+  longitude: number;
+  scheduled_at: string;
+  ends_at: string;
+  duration_hours: number;
+  amount_paise: number;
+  commission_paise: number;
+  status: ServiceRequestStatus;
+  expires_at: string;
+  booking_id: string | null;
+  request_key: string;
+  created_at: string;
+  updated_at: string;
+  // Present on gateway projections — count only, never caretaker ids.
+  open_offers?: number;
+}
+
+export type ServiceOfferStatus = "open" | "accepted" | "declined" | "closed";
+
+export interface ServiceOffer {
+  id: string;
+  request_id: string;
+  provider_id: string;
+  status: ServiceOfferStatus;
+  created_at: string;
+  responded_at: string | null;
+  // Provider-facing projection fields (broad area only — never the full address).
+  service?: ProviderType;
+  area?: string;
+  scheduled_at?: string;
+  ends_at?: string;
+  duration_hours?: number;
+  earnings_paise?: number;
+  recipient_name?: string;
+  recipient_type?: CareRecipientType;
+  expires_at?: string;
+}
+
+export interface ServiceQuote {
+  duration_hours: number;
+  amount_paise: number;
+  commission_paise: number;
+  hourly_rate_paise: number;
+  development: boolean;
+}
+
+export interface AssignedProvider {
+  name: string;
+  type: ProviderType;
+  bio: string | null;
+  service_radius_km: number;
+  verified: boolean;
+  rating: { avg: number; count: number };
 }
 
 export interface Referral {
@@ -221,7 +277,9 @@ export type NotificationType =
   | "payment_receipt"
   | "verification_update"
   | "payout_update"
-  | "new_message";
+  | "new_message"
+  | "service_offer"
+  | "match_update";
 
 export interface Notification {
   id: string;

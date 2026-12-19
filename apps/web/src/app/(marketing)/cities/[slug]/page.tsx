@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 
 // SEO acquisition + hyperlocal trust (Section 5.2) — organic traffic
 // should land here, not on the generic homepage, and convert straight
-// into /search scoped to this city.
+// into the service catalogue.
 export default async function CityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const city = getCityBySlug(slug);
@@ -18,20 +18,20 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
       <div className="text-center">
         <h1 className="break-words text-4xl font-bold leading-4xl text-text-primary">Explore CareKin from {locationName}</h1>
         <p className="mt-2 text-text-secondary">
-          {locationName} is open for development testing, along with every other location. Browse approved profiles and try the care booking journey.
+          {locationName} is open for development testing, along with every other location. Request a service and CareKin matches you with an approved caretaker within 10 km.
         </p>
       </div>
 
       <Card className="flex items-center gap-3">
         <ShieldCheck className="h-6 w-6 shrink-0 text-verified" />
-        <p className="text-sm text-text-primary">Only approved profiles appear in search. Development access does not guarantee a provider is available in your area.</p>
+        <p className="text-sm text-text-primary">Requests are offered only to approved caretakers within 10 km of the visit. Development access does not guarantee one is available near you.</p>
       </Card>
 
       <Link
-        href={`/search?area=${encodeURIComponent(locationName)}`}
+        href={`/services`}
         className="min-h-tap mx-auto flex items-center rounded-md bg-accent px-6 text-base font-semibold text-white transition-colors hover:bg-accent-hover"
       >
-        Browse approved profiles
+        Find care
       </Link>
     </main>
   );

@@ -23,6 +23,8 @@ const KEY = "payouts";
   const all = get<Payout[]>(KEY, []);
   if (all.some((p) => p.booking_id === booking.id)) return null;
 
+  if (!booking.provider_id) return null;
+
   const created: Payout = {
     id: newId(),
     provider_id: booking.provider_id,

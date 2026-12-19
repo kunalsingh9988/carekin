@@ -58,16 +58,18 @@ See [apps/web/README.md](apps/web/README.md) for what's simulated and how.
 4. NestJS + Prisma + self-hosted Postgres/Redis — archived at
    `archive/api-nestjs/`, `archive/infra-prisma-docker/`.
 
-`apps/mobile` (Expo) is paused throughout all of the above, not migrated,
-and still works against its own frozen type package
-(`packages/shared-types/`).
+`apps/mobile` (Expo) now runs on the same Supabase backend via the
+`public.carekin_api` gateway — it implements the services-first
+request → match → dispatch → reveal funnel with mobile-native UI
+(bottom tabs, stacks). It defines its own types in `src/api/types.ts`;
+the frozen `packages/shared-types/` is unused.
 
 ## Structure
 
 ```
 apps/
   web/                 Next.js 15 App Router — the frontend-only prototype (current)
-  mobile/              Expo (paused — see archive/README.md)
+  mobile/              Expo / React Native — services-first funnel on the shared Supabase backend
 packages/
   core/                Framework-agnostic business logic — used by the Supabase-backed build
   types/               Supabase-generated Database types — used by the Supabase-backed build

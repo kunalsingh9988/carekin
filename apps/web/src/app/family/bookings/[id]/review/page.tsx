@@ -43,14 +43,14 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
         return;
       }
       setBooking(b);
-      getProvider(b.provider_id).then(setProvider).catch(() => {});
+      if (b.provider_id) getProvider(b.provider_id).then(setProvider).catch(() => {});
     }).catch(() => router.replace(`/family/bookings/${id}`));
   }, [id, user, router]);
 
   if (!user || !booking) return null;
 
   async function onSubmit(values: ReviewFormValues) {
-    if (!booking) return;
+    if (!booking?.provider_id) return;
     await submitReview(booking.id, booking.provider_id, rating, values.comment);
     // Referral ask comes AFTER a positive action, not embedded in the form
     // itself (Section 4, Step 9 CRO rationale) — hence the separate state.

@@ -1,5 +1,65 @@
 # CareKin backend completion report
 
+## Service-request dispatch funnel — 10 December 2026
+
+Family-facing provider discovery is replaced by services-first request →
+match → dispatch → reveal. A family chooses a service and visit slot; the
+backend offers the request to eligible caretakers and the first valid
+acceptance confirms the booking. Only then does the caretaker's
+family-facing profile unlock.
+
+- SQL release `packages/supabase/backend/009_service_requests.sql` (apply
+  after 008). Adds `carekin.service_requests` + `carekin.service_offers`
+  (RLS, no direct grants), `bookings.pending_scheduled_at`, and the
+  `carekin.matching_api` gateway behind `public.carekin_api`. New ops:
+  `services.getQuote`, `requests.*`, `offers.*`,
+  `bookings.getAssignedProvider`.
+- Matching rules, server-enforced and mirrored in demo mode: approved
+  providers of the requested service, coordinates valid, full-slot
+  availability (Asia/Kolkata), no overlapping visit, and haversine distance
+  ≤ 10,000 m inclusive. The old 50 km discovery setting and the
+  development all-locations switch never widen this radius.
+- `requests.create` dedupes on `(family_id, request_key)`; `offers.accept`
+  locks provider then request, re-verifies approval/service/10 km/slot at
+  commit, and relies on the bookings exclusion constraint for the final
+  overlap race. Lazy expiry resolves stale requests on every gateway read.
+- Provisional development configuration: `offer_window_seconds=1800`
+  (`carekin.settings`); demo `RESPOND_AFTER_MS=15s` simulates the caretaker
+  response so localStorage exercises the same transitions. The production
+  response window is an owner decision.
+- v1 gateway patches (same technique as 007): `listApprovedProviders` and
+  `getProviderPublic` are provider/admin only; provider-scoped review reads
+  are assigned-family/provider/admin only; `bookings.createBooking` is
+  admin-only; family booking projections strip `provider_id` until the
+  booking is assigned; rescheduling is now a caretaker-approved proposal
+  (`pending_scheduled_at`) that revalidates slot + radius; providers may
+  cancel confirmed visits; `care_api` hides provider identity and sources
+  the visit address from the matched request until assignment.
+- Web: `/services` catalogue + detail, `/request/[slug]` wizard (details →
+  sign-in → recipient/consent → server quote → submit), `/request/[slug]/consent`,
+  `/family/requests/[id]` tracker + `/edit`, `/provider/offers` list +
+  detail. `/search`, `/providers/[id]`, `/book/*` redirect into the funnel
+  without revealing a caretaker. Rebooking prefills service + recipient
+  into a fresh request.
+- Legacy `requested` bookings keep the old provider-accept path and are
+  treated as pending requests — they never expose a caretaker early.
+- Verified: 132 vitest tests (new `requests.test.ts` covers the 10 km
+  boundary, eligibility exclusions, accept races, decline exhaustion,
+  expiry, withdrawal, visibility scoping and consent), tsc, ESLint and the
+  production build. Demo-mode walkthrough exercised family request →
+  finding → confirmed → assigned-caretaker reveal, the provider's
+  offer/booking surfaces, a zero-match request (exact unavailable copy +
+  retry actions) and withdrawal.
+- Mobile: `apps/mobile` rebuilt as an Expo (React Native) client on the
+  same backend — GoTrue email/password auth, the same `carekin_api`
+  gateway, family services/requests/bookings/chat and provider
+  offers/visits tabs. Supabase-only (no demo mode); no map picker, GPS or
+  manual coordinates. iOS Metro bundle verified (`expo export`); not yet
+  run on-device.
+- The SQL release is authored but **not yet applied** to the linked
+  project — apply 009 via the SQL editor as an explicit release step. The
+  mobile app only works against a project that has 009 applied.
+
 ## Address selection — 7 November 2026
 
 Live validation is pending: the deployed address gateway received HTTP 401

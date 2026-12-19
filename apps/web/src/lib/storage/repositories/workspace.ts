@@ -4,6 +4,7 @@ import { get, newId, set } from "../client";
 import type { Booking, FamilyProfile, Provider, Subscription, SubscriptionStatus, CurrentUser } from "../types";
 import { getPaymentForBooking } from "./payments";
 import { ensurePayoutForCompletedBooking } from "./payouts";
+import { addNotification } from "./notifications";
 
 export interface AvailabilityDay { day: number; enabled: boolean; start: string; end: string }
 export interface SupportDraft { id: string; name: string; email: string; topic: string; message: string; created_at: string }
@@ -43,12 +44,23 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
   const bookings = get<Booking[]>("bookings", []);
   const booking = bookings.find((b) => b.id === bookingId && b.family_id === family?.id);
   if (!booking) throw new Error("Booking not found for this account.");
-  if (!["requested", "confirmed"].includes(booking.status) || Date.parse(booking.scheduled_at) <= Date.now()) throw new Error("Only upcoming requested or confirmed visits can be rescheduled.");
+  if (!["requested", "confirmed"].includes(booking.status) || Date.parse(booking.scheduled_at) <= Date.now() || booking.pending_scheduled_at) throw new Error("Only upcoming requested or confirmed visits can be rescheduled.");
   const start = Date.parse(scheduledAt), end = start + booking.duration_hours * 3600000;
   if (!Number.isFinite(start) || start <= Date.now()) throw new Error("Choose a future date and time.");
   if (bookings.some((b) => b.id !== bookingId && b.provider_id === booking.provider_id && ["requested", "confirmed", "in_progress"].includes(b.status) && Date.parse(b.scheduled_at) < end && Date.parse(b.scheduled_at) + b.duration_hours * 3600000 > start)) throw new Error("This time overlaps another visit. Choose a different time.");
-  const updated = { ...booking, scheduled_at: new Date(start).toISOString(), updated_at: new Date().toISOString() };
+  // A matched booking carries its request — the assigned caretaker must stay
+  // within 10 km of the visit address for the change to be valid.
+  const request = get<import("../types").ServiceRequest[]>("serviceRequests", []).find((r) => r.booking_id === bookingId);
+  const provider = get<Provider[]>("providers", []).find((p) => p.id === booking.provider_id);
+  if (request && provider) {
+    const { eligibleDemoProviders } = await import("./requests");
+    if (!eligibleDemoProviders({ service: request.service, latitude: request.latitude, longitude: request.longitude, scheduled_at: new Date(start).toISOString(), ends_at: new Date(end).toISOString() }).some((p) => p.id === provider.id)) throw new Error("The assigned caretaker is outside the 10 km service area for this visit.");
+  }
+  // Propose the time instead of rewriting the visit — the committed booking
+  // stands until the caretaker agrees.
+  const updated = { ...booking, pending_scheduled_at: new Date(start).toISOString(), updated_at: new Date().toISOString() };
   set("bookings", bookings.map((b) => b.id === bookingId ? updated : b));
+  if (provider?.user_id) await addNotification(provider.user_id, "booking_confirmed", "The family proposed a new visit time. Please review it.");
   return updated;
 }
  async function demo_saveSupportDraft(input: Omit<SupportDraft, "id" | "created_at">) {
@@ -74,13 +86,27 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
   const provider = get<Provider[]>("providers", []).find((p) => p.id === booking?.provider_id);
   if (!booking || (user.role === "provider" && provider?.user_id !== user.id)) throw new Error("Booking unavailable for this account.");
   if (["start", "complete"].includes(action) && get<Record<string, unknown>>("careVisits", {})[bookingId]) throw new Error("Use Active Care for PIN check-in and family-confirmed check-out.");
+  // A pending family reschedule: the caretaker agrees (applies the new
+  // time) or declines (the committed visit stands) — never silently edits.
+  if (booking.status === "confirmed" && booking.pending_scheduled_at && ["accept", "decline"].includes(action)) {
+    const family = get<FamilyProfile[]>("families", []).find((f) => f.id === booking.family_id);
+    const updated = action === "accept"
+      ? { ...booking, scheduled_at: booking.pending_scheduled_at, pending_scheduled_at: null, updated_at: new Date().toISOString() }
+      : { ...booking, pending_scheduled_at: null, updated_at: new Date().toISOString() };
+    set("bookings", bookings.map((b) => b.id === bookingId ? updated : b));
+    if (family?.user_id) await addNotification(family.user_id, action === "accept" ? "booking_confirmed" : "booking_cancelled", action === "accept" ? "Your new visit time was confirmed." : "The caretaker declined the new time. Your original visit time stands.");
+    return updated;
+  }
   const allowed = { accept: ["requested"], decline: ["requested"], start: ["confirmed"], complete: ["in_progress"], cancel: ["requested", "confirmed"] };
   if (!allowed[action]?.includes(booking.status)) throw new Error("This action is no longer available. Refresh the booking.");
-  if (action === "cancel" && user.role !== "admin") throw new Error("Use the booking response actions instead.");
+  // The assigned caretaker may cancel a confirmed visit; other actions stay admin/provider-response only.
+  if (action === "cancel" && !(user.role === "admin" || (user.role === "provider" && booking.status === "confirmed"))) throw new Error("Use the booking response actions instead.");
   if (action === "accept" && (provider?.verification_status !== "approved" || (await getPaymentForBooking(booking.id))?.status !== "captured")) throw new Error("An approved provider and a captured demo payment are required before acceptance.");
   const status = ({ accept: "confirmed", decline: "cancelled", start: "in_progress", complete: "completed", cancel: "cancelled" } as const)[action];
   const updated = { ...booking, status, updated_at: new Date().toISOString() };
   set("bookings", bookings.map((b) => b.id === bookingId ? updated : b));
+  const family = get<FamilyProfile[]>("families", []).find((f) => f.id === booking.family_id);
+  if (family?.user_id && ["accept", "decline", "cancel"].includes(action)) await addNotification(family.user_id, action === "accept" ? "booking_confirmed" : "booking_cancelled", action === "cancel" ? "Your caretaker can no longer make this visit. Request the service again to find a new caretaker." : `Your visit request was ${status}.`);
   if (action === "complete") await ensurePayoutForCompletedBooking(updated);
   return updated;
 }

@@ -1,45 +1,55 @@
-// Guest-only booking selection, held OUTSIDE the repository layer on
-// purpose — this is not a domain record until a real `bookings` row is
-// created at payment time. Expires after ~24h so a stale guest selection
-// from days ago never silently resurfaces (Guardrails, Section 7).
+// Guest-only service-request selection, held OUTSIDE the repository layer
+// on purpose — this is not a domain record until a real `service_requests`
+// row is created. Expires after ~24h so a stale guest selection from days
+// ago never silently resurfaces (Guardrails, Section 7).
 import { get, set, remove } from "./client";
-import type { PendingBooking } from "./types";
 
-const KEY = "pendingBooking";
+const REQUEST_KEY = "pendingRequest";
 const REFERRAL_KEY = "pendingReferral";
 const CHILD_KEY = "pendingChildRecipient";
 const EXPIRY_MS = 24 * 60 * 60 * 1000;
 
-export function getPendingBooking(): PendingBooking | null {
-  const value = get<PendingBooking | null>(KEY, null);
+// The guest's service-request selection (service + slot + visit address +
+// recipient), held outside the repository layer until the server creates a
+// real `service_requests` row.
+export interface PendingRequest {
+  service: "caregiver" | "babysitter";
+  scheduledDate: string;
+  scheduledTime: string;
+  durationHours: number;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  careRecipientId?: string;
+  createdAt: string;
+}
+
+export function getPendingRequest(): PendingRequest | null {
+  const value = get<PendingRequest | null>(REQUEST_KEY, null);
   if (!value) return null;
   if (Date.now() - new Date(value.createdAt).getTime() > EXPIRY_MS) {
-    remove(KEY);
+    remove(REQUEST_KEY);
     return null;
   }
   return value;
 }
 
-// Merges into whatever's already there so each funnel step (plan choice,
-// then care-recipient at profile) can contribute without clobbering the
-// rest — this is the exact mechanism that lets Step 4 (signup) "read but
-// not clear" the selection made back in Step 3.
-export function setPendingBooking(partial: Partial<PendingBooking>): PendingBooking {
-  const existing = getPendingBooking();
-  const merged = { ...existing, ...partial, createdAt: existing?.createdAt ?? new Date().toISOString() } as PendingBooking;
-  set(KEY, merged);
+export function setPendingRequest(partial: Partial<PendingRequest>): PendingRequest {
+  const existing = getPendingRequest();
+  const merged = { ...existing, ...partial, createdAt: existing?.createdAt ?? new Date().toISOString() } as PendingRequest;
+  set(REQUEST_KEY, merged);
   return merged;
 }
 
-export function clearPendingBooking(): void {
-  remove(KEY);
+export function clearPendingRequest(): void {
+  remove(REQUEST_KEY);
 }
 
-// Referral code captured on landing (`/search?ref=…`). Session state, not
-// URL state, because the code must survive the whole guest → provider →
-// book → signup → profile journey; URLs don't carry params across plain
-// <Link> navigations. Consumed (and cleared) when the new family's profile
-// is created at /book/[providerId]/profile.
+// Referral code captured on landing (`/services?ref=…`, legacy
+// `/search?ref=…`). Session state, not URL state, because the code must
+// survive the whole service → request → signup → profile journey; URLs
+// don't carry params across plain <Link> navigations. Consumed (and
+// cleared) when the new family's profile is created in /request/[slug].
 export interface PendingReferral {
   code: string;
   createdAt: string;

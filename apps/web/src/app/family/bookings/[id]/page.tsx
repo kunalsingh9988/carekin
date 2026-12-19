@@ -9,10 +9,11 @@ import { useRequireRole } from "@/lib/hooks/useRequireRole";
 import { getBooking, getLocalBooking, updateBookingStatus, updateLocalBookingStatus } from "@/lib/storage/repositories/bookings";
 import { isDevelopmentProviderId } from "@/lib/development-providers";
 import { getProvider } from "@/lib/storage/repositories/providers";
+import { getAssignedProvider } from "@/lib/storage/repositories/requests";
 import { getCareRecipient, getFamilyProfile } from "@/lib/storage/repositories/families";
 import { getReviewForBooking } from "@/lib/storage/repositories/reviews";
 import { raiseDispute } from "@/lib/storage/repositories/admin";
-import type { Booking, CareRecipient, Provider, Review } from "@/lib/storage/types";
+import type { AssignedProvider, Booking, CareRecipient, Provider, Review } from "@/lib/storage/types";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { BookingStatusBadge } from "@/components/ui/BookingStatusBadge";
@@ -26,6 +27,7 @@ export default function FamilyBookingDetailPage({ params }: { params: Promise<{ 
   const user = useRequireRole("family");
   const [booking, setBooking] = useState<Booking | null | undefined>(undefined);
   const [provider, setProvider] = useState<Provider | null>(null);
+  const [assigned, setAssigned] = useState<AssignedProvider | null>(null);
   const [recipient, setRecipient] = useState<CareRecipient | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [disputeOpen, setDisputeOpen] = useState(false);
@@ -51,7 +53,12 @@ export default function FamilyBookingDetailPage({ params }: { params: Promise<{ 
         return;
       }
       setBooking(b);
-      getProvider(b.provider_id).then(setProvider);
+      // The assigned caretaker's family-facing profile unlocks only on a
+      // confirmed booking; an unassigned request never resolves a profile.
+      // Fictional demo-provider bookings are local-only fixtures, so they
+      // keep their direct read.
+      if (isDevelopmentProviderId(b.provider_id)) getProvider(b.provider_id!).then(setProvider).catch(() => {});
+      getAssignedProvider(user, b.id).then(setAssigned).catch(() => setAssigned(null));
       getCareRecipient(b.care_recipient_id).then(setRecipient);
       getReviewForBooking(b.id).then(setReview);
     }).catch(e => setError(e instanceof Error ? e.message : "Unable to load booking."));
@@ -117,11 +124,26 @@ export default function FamilyBookingDetailPage({ params }: { params: Promise<{ 
     <main className="mx-auto flex max-w-md flex-1 flex-col gap-6 px-6 py-8">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-text-primary">{provider?.name ?? "Provider"}</h1>
+          <h1 className="text-xl font-semibold text-text-primary">{assigned?.name ?? (booking.provider_id ? "Caretaker" : "Awaiting caretaker assignment")}</h1>
           <p className="text-sm text-text-secondary">{new Date(booking.scheduled_at).toLocaleString()}</p>
         </div>
         <BookingStatusBadge status={booking.status} />
       </div>
+
+      {assigned && (
+        <Card className="flex flex-col gap-2" aria-label="Assigned caretaker">
+          <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Your caretaker</p>
+          <p className="text-base font-semibold text-text-primary">{assigned.name}</p>
+          <p className="text-sm text-text-secondary">{assigned.type === "caregiver" ? "Verified elder caregiver" : "Verified babysitter"}{assigned.rating.count > 0 ? ` · ${assigned.rating.avg.toFixed(1)} ★ over ${assigned.rating.count} visit${assigned.rating.count === 1 ? "" : "s"}` : ""}</p>
+          {assigned.bio && <p className="text-sm leading-sm text-text-secondary">{assigned.bio}</p>}
+        </Card>
+      )}
+      {booking.pending_scheduled_at && (
+        <Card className="border-accent bg-accent-tint">
+          <p className="text-sm font-medium text-text-primary">New time proposed — awaiting the caretaker&apos;s confirmation</p>
+          <p className="text-sm text-text-secondary">{new Date(booking.pending_scheduled_at).toLocaleString()}. Your current visit time stands until they accept.</p>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-2 text-sm">
         <Row label="For" value={recipient?.name ?? "—"} />
@@ -131,7 +153,7 @@ export default function FamilyBookingDetailPage({ params }: { params: Promise<{ 
       </Card>
       <LinkButton href={`/family/bookings/${booking.id}/active`} variant="secondary" fullWidth>Active Care · safety & visit timeline</LinkButton>
 
-      {["requested", "confirmed"].includes(booking.status) && <LinkButton href={`/family/bookings/${booking.id}/reschedule`} variant="secondary" fullWidth>Reschedule this visit</LinkButton>}
+      {["requested", "confirmed"].includes(booking.status) && !booking.pending_scheduled_at && <LinkButton href={`/family/bookings/${booking.id}/reschedule`} variant="secondary" fullWidth>Reschedule this visit</LinkButton>}
       {booking.subscription_id && <LinkButton href={`/family/plans/${booking.subscription_id}`} variant="secondary" fullWidth>Manage care plan</LinkButton>}
 
       {CHAT_UNLOCKED.includes(booking.status) ? (
@@ -144,7 +166,7 @@ export default function FamilyBookingDetailPage({ params }: { params: Promise<{ 
 
       {booking.status === "requested" && (
         <div className="flex flex-col gap-2">
-          <p className="text-center text-sm text-text-secondary">{backendEnabled ? "Unpaid development request. Waiting for the provider to accept." : "This request isn’t paid yet — payment didn’t complete."}</p>
+          <p className="text-center text-sm text-text-secondary">{booking.provider_id ? "Waiting for the caretaker to accept." : "Waiting for a caretaker assignment."}</p>
           <Button variant="secondary" onClick={handleCancelRequest} fullWidth>
             Cancel this request
           </Button>

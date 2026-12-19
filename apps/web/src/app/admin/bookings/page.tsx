@@ -26,7 +26,7 @@ export default function AdminBookingsPage() {
       setBookings(list);
       const f = await Promise.all([...new Set(list.map((b) => b.family_id))].map(async (id) => [id, await getFamilyProfileById(id)] as const));
       setFamilies(Object.fromEntries(f.filter(([, v]) => v) as [string, FamilyProfile][]));
-      const p = await Promise.all([...new Set(list.map((b) => b.provider_id))].map(async (id) => [id, await getProvider(id)] as const));
+      const p = await Promise.all([...new Set(list.map((b) => b.provider_id).filter((id): id is string => !!id))].map(async (id) => [id, await getProvider(id)] as const));
       setProviders(Object.fromEntries(p.filter(([, v]) => v) as [string, Provider][]));
     }).catch((e) => setError(e instanceof Error ? e.message : "Unable to load bookings."));
   }, [user]);
@@ -46,7 +46,7 @@ export default function AdminBookingsPage() {
             <Card key={b.id} className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-text-primary">
-                  {families[b.family_id]?.name ?? "Family"} → {providers[b.provider_id]?.name ?? "Provider"}
+                  {families[b.family_id]?.name ?? "Family"} → {(b.provider_id ? providers[b.provider_id]?.name ?? "Provider" : "Unassigned")}
                 </p>
                 <p className="text-xs text-text-secondary">
                   {new Date(b.scheduled_at).toLocaleString()} · ₹{(b.amount_paise / 100).toFixed(0)} · commission ₹

@@ -33,7 +33,7 @@ export default function FamilyDashboardPage() {
         const upcoming = bookings.filter((b) => UPCOMING.includes(b.status)).sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))[0];
         if (upcoming) {
           setNextBooking(upcoming);
-          getProvider(upcoming.provider_id).then(setProvider).catch(() => {});
+          if (upcoming.provider_id) getProvider(upcoming.provider_id).then(setProvider).catch(() => {});
         }
       }
     }).catch((e) => setError(e instanceof Error ? e.message : "Unable to load your dashboard."));
@@ -49,7 +49,7 @@ export default function FamilyDashboardPage() {
         <Search className="h-10 w-10 text-text-secondary" strokeWidth={1.5} />
         <h1 className="text-xl font-semibold text-text-primary">Let&apos;s find you someone you trust.</h1>
         <p className="text-sm text-text-secondary">You haven&apos;t booked with CareKin yet — start with a search.</p>
-        <Link href="/search" className="min-h-tap flex items-center rounded-md bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">
+        <Link href="/services" className="min-h-tap flex items-center rounded-md bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">
           Search now
         </Link>
       </main>
@@ -61,12 +61,12 @@ export default function FamilyDashboardPage() {
       <h1 className="text-2xl font-semibold text-text-primary">Welcome back, {family.name.split(" ")[0]}.</h1>
       <ActiveCareEntry role="family" />
 
-      {nextBooking && provider ? (
+      {nextBooking ? (
         <Card className="flex flex-col gap-2">
           <p className="text-xs font-semibold text-text-secondary">Next visit</p>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-text-primary">{provider.name}</p>
+              <p className="font-medium text-text-primary">{provider?.name ?? "Caretaker pending"}</p>
               <p className="text-sm text-text-secondary">{new Date(nextBooking.scheduled_at).toLocaleString()}</p>
             </div>
             <BookingStatusBadge status={nextBooking.status} />
@@ -78,7 +78,7 @@ export default function FamilyDashboardPage() {
       ) : (
         <Card className="flex items-center justify-between">
           <p className="text-sm text-text-secondary">No upcoming visits.</p>
-          <Link href="/search" className="text-sm font-medium text-accent-text">
+          <Link href="/services" className="text-sm font-medium text-accent-text">
             Book again →
           </Link>
         </Card>
@@ -89,9 +89,9 @@ export default function FamilyDashboardPage() {
           <CalendarCheck className="h-5 w-5 text-accent" />
           <span className="text-sm font-medium text-text-primary">All bookings</span>
         </Link>
-        <Link href="/search" className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-4">
+        <Link href="/services" className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-4">
           <Search className="h-5 w-5 text-accent" />
-          <span className="text-sm font-medium text-text-primary">Search providers</span>
+          <span className="text-sm font-medium text-text-primary">Find care</span>
         </Link>
       </div>
     </main>

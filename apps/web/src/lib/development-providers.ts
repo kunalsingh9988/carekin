@@ -31,7 +31,7 @@ export const DEVELOPMENT_PROVIDERS: readonly DevelopmentProvider[] = [
     focus:childFocus[index%childFocus.length], bookable:false,
   })),
 ];
-export function isDevelopmentProviderId(id: string): boolean { return id.startsWith("demo-carekin-"); }
+export function isDevelopmentProviderId(id: string | null | undefined): boolean { return !!id && id.startsWith("demo-carekin-"); }
 export function getDevelopmentProvider(id: string) { return SHOW_DEVELOPMENT_PROVIDERS ? DEVELOPMENT_PROVIDERS.find(profile=>profile.id===id) : undefined; }
 
 // Provider-shaped projection of a fictional fixture so booking screens can
