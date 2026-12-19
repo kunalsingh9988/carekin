@@ -36,13 +36,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-surface-secondary">
             <Image
               src={`/images/carekin/brand-v2/${service.image}.webp`}
-              alt={`Illustrative care scene: ${service.imageAlt}`}
+              alt={service.imageAlt}
               fill
               priority
               sizes="(max-width: 1023px) 100vw, 60vw"
               className="object-cover"
             />
-            <span className="absolute bottom-3 right-3 rounded-md bg-ink px-2 py-1 text-xs text-white">Illustrative care scene</span>
           </div>
           <div>
             <h1 className="text-4xl font-bold leading-4xl text-text-primary">{service.title}</h1>

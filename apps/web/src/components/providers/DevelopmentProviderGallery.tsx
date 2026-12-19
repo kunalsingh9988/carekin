@@ -12,7 +12,7 @@ export function DevelopmentProviderGallery({type,query}:{type:ProviderType;query
     </div>
     {profiles.length===0 && <p className="text-sm text-text-secondary">No demo profiles match your search. Try a different name or care need.</p>}
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{profiles.map(profile=><article key={profile.id} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">
-      <div className="relative aspect-[16/10] bg-surface-secondary"><Image src={`/images/carekin/brand-v2/${profile.scene}.webp`} alt="Illustrative care scene" fill unoptimized sizes="(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw" className={`object-cover ${profile.scene==="caregiver-arrival"?"object-top":"object-center"}`} /></div>
+      <div className="relative aspect-[16/10] bg-surface-secondary"><Image src={`/images/carekin/brand-v2/${profile.scene}.webp`} alt="Care visit at home" fill unoptimized sizes="(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw" className={`object-cover ${profile.scene==="caregiver-arrival"?"object-top":"object-center"}`} /></div>
       <div className="flex flex-1 flex-col gap-3 p-5"><h3 className="text-lg font-semibold text-text-primary">{profile.name}</h3>
         <p className="text-sm font-semibold text-accent-text">{DEMO_PROFILE_NOTICE}</p>
         <p className="break-all text-xs text-text-secondary">ID: {profile.id}</p>

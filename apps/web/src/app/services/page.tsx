@@ -43,12 +43,11 @@ export default function ServicesPage() {
             <div className="relative aspect-[16/10] overflow-hidden bg-surface-secondary">
               <Image
                 src={`/images/carekin/brand-v2/${service.image}.webp`}
-                alt={`Illustrative care scene: ${service.imageAlt}`}
+                alt={service.imageAlt}
                 fill
                 sizes="(max-width: 639px) 100vw, 50vw"
                 className="object-cover"
               />
-              <span className="absolute bottom-3 right-3 rounded-md bg-ink px-2 py-1 text-xs text-white">Illustrative care scene</span>
             </div>
             <div className="flex flex-1 flex-col gap-3 p-5">
               <h2 className="font-body-latin text-lg font-semibold text-text-primary">{service.title}</h2>

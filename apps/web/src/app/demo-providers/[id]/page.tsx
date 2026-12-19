@@ -13,7 +13,7 @@ export default async function DevelopmentProviderPage({params}:{params:Promise<{
   return <main className="mx-auto grid w-full max-w-5xl gap-6 px-6 py-8">
     <Link href="/services" className="min-h-tap text-sm font-semibold text-accent-text">Back to services</Link>
     <div className="grid gap-6 md:grid-cols-2 md:items-start">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-secondary"><Image src={`/images/carekin/brand-v2/${profile.scene}.webp`} alt="Illustrative care scene" fill priority unoptimized sizes="(max-width:767px) 100vw, 50vw" className={`object-cover ${profile.scene==="caregiver-arrival"?"object-top":"object-center"}`} /></div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-secondary"><Image src={`/images/carekin/brand-v2/${profile.scene}.webp`} alt="Care visit at home" fill priority unoptimized sizes="(max-width:767px) 100vw, 50vw" className={`object-cover ${profile.scene==="caregiver-arrival"?"object-top":"object-center"}`} /></div>
       <div className="grid gap-5"><h1 className="text-3xl font-bold text-text-primary">{profile.name}</h1>
         <p className="font-semibold text-accent-text">{DEMO_PROFILE_NOTICE}</p>
         <p className="break-all text-sm text-text-secondary">Profile ID: {profile.id}</p>

@@ -24,8 +24,7 @@ export function OnboardingFrame({ children, steps, step, title, description, ima
     <main className="mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 py-5 sm:px-6 sm:py-8 md:grid-cols-[0.8fr_1.2fr] lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
       <aside className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface-secondary md:self-start lg:sticky lg:top-24">
         <div className="relative h-36 sm:h-56 lg:h-80">
-          <Image src={`/images/carekin/brand-v2/${image}.webp`} alt="Illustrative care professional wearing a CareKin T-shirt with a family" fill sizes="(max-width: 767px) 100vw, 45vw" className="object-cover object-top" priority />
-          <span className="absolute bottom-3 right-3 rounded-md bg-ink px-2 py-1 text-xs text-white">Illustrative care scene</span>
+          <Image src={`/images/carekin/brand-v2/${image}.webp`} alt="Care professional wearing a CareKin T-shirt with a family" fill sizes="(max-width: 767px) 100vw, 45vw" className="object-cover object-top" priority />
         </div>
         <div className="p-4 lg:p-7">
           <div className="mb-5 hidden md:block"><BrandLogo /></div>
