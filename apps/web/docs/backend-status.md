@@ -341,15 +341,17 @@ The backend change is `005_all_locations.sql`, controlled by the private
 `development_all_locations` setting. A global test directory does not guarantee
 local provider availability. Payments and provider approval rules are unchanged.
 
-## Domain rename to everkin-web.vercel.app
+## Domain rename to everkin-care.vercel.app
 
 With the EverKin rebrand the Vercel project `carekin-web` was renamed to
-`everkin-web`; production is now `https://everkin-web.vercel.app` (the
-`.vercel.app` domain follows the project name). Required auth-side updates —
-the old domain stops receiving callbacks once released:
+`everkin-web`. `everkin-web.vercel.app` itself was already claimed by an
+unrelated project (the `.vercel.app` namespace is global), so
+`everkin-care.vercel.app` was added as the production domain instead;
+`carekin-web.vercel.app` remains assigned alongside it. Required auth-side
+updates — the old domain stops receiving callbacks once released:
 
-- Supabase Auth → URL Configuration: Site URL `https://everkin-web.vercel.app`,
-  redirect allowlist `https://everkin-web.vercel.app/auth/callback**`.
+- Supabase Auth → URL Configuration: Site URL `https://everkin-care.vercel.app`,
+  redirect allowlist `https://everkin-care.vercel.app/auth/callback**`.
 - Google OAuth client (Fill-it-up project): JavaScript origin
-  `https://everkin-web.vercel.app` (Supabase redirect URI unchanged).
+  `https://everkin-care.vercel.app` (Supabase redirect URI unchanged).
 - GitHub repo website link, if set.
