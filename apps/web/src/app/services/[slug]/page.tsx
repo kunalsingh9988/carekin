@@ -90,7 +90,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             href={`/request/${service.slug}`}
             className="min-h-tap flex flex-1 items-center justify-center gap-2 rounded-md bg-accent text-base font-semibold text-white transition-colors hover:bg-accent-hover sm:flex-none sm:px-8"
           >
-            Request this service <ArrowRight className="h-4 w-4" />
+            Book this service <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

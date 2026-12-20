@@ -8,7 +8,7 @@ import { ReferralCapture } from "@/components/services/ReferralCapture";
 
 export const metadata: Metadata = {
   title: "Care services | EverKin",
-  description: "Request verified home care by service — elder care and babysitting. EverKin matches you with an available caretaker within 10 km.",
+  description: "Book verified home care by service — elder care and babysitting. EverKin matches you with an available caretaker within 10 km.",
 };
 
 // Public, guest-accessible: families discover a SERVICE here. Caretaker
@@ -53,7 +53,7 @@ export default function ServicesPage() {
               <h2 className="font-body-latin text-lg font-semibold text-text-primary">{service.title}</h2>
               <p className="line-clamp-2 text-sm leading-sm text-text-secondary">{service.description}</p>
               <span className="mt-auto flex min-h-tap items-center justify-between rounded-md bg-accent-tint px-4 text-sm font-semibold text-accent-text transition-colors group-hover:bg-accent group-hover:text-white">
-                Request this service <ArrowRight className="h-4 w-4" />
+                Book this service <ArrowRight className="h-4 w-4" />
               </span>
             </div>
           </Link>

@@ -47,8 +47,18 @@ export const createProviderProfile = (
 // ── Service requests & matching ───────────────────────────────────────────
 export const getQuote = (service: ProviderType, durationHours: number) =>
   remote<ServiceQuote>("services.getQuote", [{ service, durationHours }]);
-export const checkCoverage = (latitude: number, longitude: number) =>
-  remote<CoverageCheck>("services.checkCoverage", [{ latitude, longitude }]);
+export const checkCoverage = async (latitude: number, longitude: number): Promise<CoverageCheck> => {
+  try {
+    return await remote<CoverageCheck>("services.checkCoverage", [{ latitude, longitude }]);
+  } catch (e) {
+    // Missing op (release 010 not applied) or unreachable gateway: shipped
+    // coverage_open_everywhere='true' means open phase — answer available.
+    if (e instanceof Error && /not enabled|does not exist|could not find|failed to fetch|network request failed/i.test(e.message)) {
+      return { available: true, area: null };
+    }
+    throw e;
+  }
+};
 
 export interface CreateServiceRequestInput {
   familyId: string;

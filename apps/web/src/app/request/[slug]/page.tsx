@@ -231,7 +231,7 @@ function RequestFlow({ slug, initialStep }: { slug: string; initialStep: Step })
     <OnboardingFrame
       steps={STEPS}
       step={step}
-      title={`Request ${service.title.toLowerCase()}.`}
+      title={`Book ${service.title.toLowerCase()}.`}
       description="Tell us the visit — EverKin offers it to verified caretakers nearby and the first acceptance confirms your booking."
       image={service.image}
     >

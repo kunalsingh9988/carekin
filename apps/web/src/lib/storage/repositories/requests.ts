@@ -420,7 +420,20 @@ async function demo_getAssignedProvider(user: CurrentUser, bookingId: string): P
 
 // ── Backend adapters ────────────────────────────────────────────────────
 export const getQuote: typeof demo_getQuote = (...args) => backendEnabled ? remote("services.getQuote", [{ service: args[0], durationHours: args[1] }]) : demo_getQuote(...args);
-export const checkCoverage: typeof demo_checkCoverage = (...args) => backendEnabled ? remote("services.checkCoverage", [{ latitude: args[0], longitude: args[1] }]) : demo_checkCoverage(...args);
+export const checkCoverage: typeof demo_checkCoverage = async (...args) => {
+  if (!backendEnabled) return demo_checkCoverage(...args);
+  try {
+    return await remote("services.checkCoverage", [{ latitude: args[0], longitude: args[1] }]);
+  } catch (e) {
+    // If release 010 isn't applied (missing op) or the gateway is
+    // unreachable, the shipped coverage_open_everywhere='true' default
+    // means the open phase — answer available rather than hiding the check.
+    if (e instanceof Error && /not enabled|does not exist|could not find|failed to fetch|load failed|networkerror|fetch/i.test(e.message)) {
+      return { available: true, area: null };
+    }
+    throw e;
+  }
+};
 export const createServiceRequest: typeof demo_createServiceRequest = (...args) => backendEnabled ? remote("requests.create", args) : demo_createServiceRequest(...args);
 export const listServiceRequestsForFamily: typeof demo_listServiceRequestsForFamily = (...args) => backendEnabled ? remote("requests.listForFamily", args) : demo_listServiceRequestsForFamily(...args);
 export const getServiceRequest: typeof demo_getServiceRequest = (...args) => backendEnabled ? remote("requests.getForFamily", args) : demo_getServiceRequest(...args);

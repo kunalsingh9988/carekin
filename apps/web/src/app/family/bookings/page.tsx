@@ -78,7 +78,7 @@ export default function FamilyBookingsPage() {
         <EmptyState
           icon={CalendarX}
           title={tab === "upcoming" ? "No upcoming bookings" : "No past bookings"}
-          body={tab === "upcoming" ? "Request a care service to book your first visit." : "Completed and cancelled bookings will show up here."}
+          body={tab === "upcoming" ? "Book a care service for your first visit." : "Completed and cancelled bookings will show up here."}
         />
       ) : (
         <div className="flex flex-col gap-3">
