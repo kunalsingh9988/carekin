@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocked = vi.hoisted(() => ({ enabled: true, allowed: true, fetch: vi.fn(), fallback: vi.fn(), photon: vi.fn(), normalize: vi.fn((p: unknown) => ({ results: Array.isArray(p) ? p : [] })), normalizeP: vi.fn((p: unknown) => ({ results: Array.isArray(p) ? p : [] })) }));
 vi.mock("@/lib/maps-server", () => ({ mapsEnabled: () => mocked.enabled, allowMapRequest: () => mocked.allowed, sameMapOrigin: (request: Request) => request.headers.get("origin") === new URL(request.url).origin, providerMapFetch: mocked.fetch, nominatimFetch: mocked.fallback, normalizeNominatim: mocked.normalize, photonFetch: mocked.photon, normalizePhoton: mocked.normalizeP, cachedAddress: () => null, cacheAddress: () => {} }));
 import { POST } from "./route";
-function request(body: unknown, origin = "https://carekin-web.vercel.app") { return new Request("https://carekin-web.vercel.app/api/maps/address", { method: "POST", headers: { origin, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+function request(body: unknown, origin = "https://everkin-web.vercel.app") { return new Request("https://everkin-web.vercel.app/api/maps/address", { method: "POST", headers: { origin, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
 describe("server-side map address gateway", () => {
   beforeEach(() => { mocked.enabled = true; mocked.allowed = true; mocked.fetch.mockReset(); mocked.fallback.mockReset(); mocked.photon.mockReset(); mocked.normalize.mockClear(); mocked.normalizeP.mockClear(); });
   afterEach(() => vi.restoreAllMocks());

@@ -36,7 +36,7 @@ export async function providerMapFetch(request: Request, path: string, params: R
 // missing or rejected — the map feature should degrade provider, not die.
 // Policy-identifiable UA is required by OSM/Nominatim usage terms; light,
 // development-preview volume only.
-const MAP_UA = "EverKin/1.0 (https://carekin-web.vercel.app; development preview)";
+const MAP_UA = "EverKin/1.0 (https://everkin-web.vercel.app; development preview)";
 
 export function openStreetMapTileFetch(z: number, x: number, y: number) {
   return fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, { signal: AbortSignal.timeout(9000), cache: "no-store", headers: { "User-Agent": MAP_UA } });

@@ -1,7 +1,7 @@
 # EverKin — Project Context
 
 EverKin is a verified elder-care and babysitting marketplace (single-city MVP).
-Repo: `github.com/kunalsingh9988/carekin` · Production: `carekin-web.vercel.app`
+Repo: `github.com/kunalsingh9988/carekin` · Production: `everkin-web.vercel.app`
 (Vercel). Dev and production share the same Supabase project — there is no
 isolated staging DB yet.
 
