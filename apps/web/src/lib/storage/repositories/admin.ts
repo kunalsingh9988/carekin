@@ -1,11 +1,16 @@
 import { backendEnabled } from "@/lib/backend/config";
 import { remote } from "@/lib/backend/browser";
 import { get, newId, set } from "../client";
-import type { Dispute, Provider, VerificationReview } from "../types";
+import { requestArea } from "./requests";
+import { getDemoSettings, EDITABLE_SETTINGS } from "../settings";
+import type { AdminServiceRequest, Dispute, PlatformSetting, Provider, ServiceOffer, ServiceRequest, VerificationReview } from "../types";
 
 const PROVIDERS_KEY = "providers";
 const REVIEWS_KEY = "verificationReviews";
 const DISPUTES_KEY = "disputes";
+const REQUESTS_KEY = "serviceRequests";
+const OFFERS_KEY = "serviceOffers";
+const FAMILIES_KEY = "families";
 
  async function demo_listPendingVerifications(): Promise<Provider[]> {
   const all = get<Provider[]>(PROVIDERS_KEY, []);
@@ -95,6 +100,49 @@ async function reviewProvider(
   return updated;
 }
 
+// ── Funnel + platform settings ──────────────────────────────────────────
+async function demo_listServiceRequests(): Promise<AdminServiceRequest[]> {
+  const requests = get<ServiceRequest[]>(REQUESTS_KEY, []);
+  const offers = get<ServiceOffer[]>(OFFERS_KEY, []);
+  const families = get<{ id: string; name: string }[]>(FAMILIES_KEY, []);
+  return requests
+    .map((r) => {
+      const mine = offers.filter((o) => o.request_id === r.id);
+      return {
+        id: r.id,
+        service: r.service,
+        status: r.status,
+        area: requestArea(r.address),
+        family_name: families.find((f) => f.id === r.family_id)?.name ?? "Family",
+        scheduled_at: r.scheduled_at,
+        duration_hours: r.duration_hours,
+        amount_paise: r.amount_paise,
+        booking_id: r.booking_id ?? null,
+        expires_at: r.expires_at,
+        created_at: r.created_at,
+        offers_open: mine.filter((o) => o.status === "open").length,
+        offers_accepted: mine.filter((o) => o.status === "accepted").length,
+        offers_declined: mine.filter((o) => o.status === "declined").length,
+        offers_closed: mine.filter((o) => o.status === "closed").length,
+      };
+    })
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+async function demo_listSettings(): Promise<PlatformSetting[]> {
+  return Object.entries(getDemoSettings()).map(([key, value]) => ({ key, value })).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+async function demo_updateSetting(key: string, value: string): Promise<PlatformSetting> {
+  const rule = EDITABLE_SETTINGS.find((s) => s.key === key);
+  if (!rule) throw new Error("Setting cannot be changed from here.");
+  const error = rule.validate(value);
+  if (error) throw new Error(error);
+  const stored = get<Record<string, string>>("settings", {});
+  set("settings", { ...stored, [key]: value });
+  return { key, value };
+}
+
 // Backend adapters
 export const listPendingVerifications: typeof demo_listPendingVerifications = (...args) => backendEnabled ? remote("admin.listPendingVerifications", args) : demo_listPendingVerifications(...args);
 export const approveProvider: typeof demo_approveProvider = (...args) => backendEnabled ? remote("admin.approveProvider", args) : demo_approveProvider(...args);
@@ -102,3 +150,6 @@ export const rejectProvider: typeof demo_rejectProvider = (...args) => backendEn
 export const listDisputes: typeof demo_listDisputes = (...args) => backendEnabled ? remote("admin.listDisputes", args) : demo_listDisputes(...args);
 export const raiseDispute: typeof demo_raiseDispute = (...args) => backendEnabled ? remote("admin.raiseDispute", args) : demo_raiseDispute(...args);
 export const resolveDispute: typeof demo_resolveDispute = (...args) => backendEnabled ? remote("admin.resolveDispute", args) : demo_resolveDispute(...args);
+export const listServiceRequests: typeof demo_listServiceRequests = (...args) => backendEnabled ? remote("admin.listServiceRequests", args) : demo_listServiceRequests(...args);
+export const listSettings: typeof demo_listSettings = (...args) => backendEnabled ? remote("admin.listSettings", args) : demo_listSettings(...args);
+export const updateSetting: typeof demo_updateSetting = (...args) => backendEnabled ? remote("admin.updateSetting", args) : demo_updateSetting(...args);

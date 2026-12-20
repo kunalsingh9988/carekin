@@ -3,6 +3,7 @@ import { remote } from "@/lib/backend/browser";
 import { isDevelopmentProviderId } from "@/lib/development-providers";
 import { get, newId, set } from "../client";
 import { HOURLY_RATE_PAISE, DEFAULT_COMMISSION_RATE } from "../../business";
+import { getDemoSettings } from "../settings";
 import type { AvailabilityDay } from "./workspace";
 import { addNotification } from "./notifications";
 import type {
@@ -72,7 +73,7 @@ function hhmm(value: string): number {
   return h * 60 + m;
 }
 
-function requestArea(address: string): string {
+export function requestArea(address: string): string {
   const at = address.indexOf(",");
   return at > 0 ? address.slice(at + 1).trim() : address;
 }
@@ -209,21 +210,19 @@ function openDemoOffers(request: ServiceRequest): number {
 }
 
 // ── Demo implementations ────────────────────────────────────────────────
-// Mirrors the server coverage settings: open everywhere during the building
-// phase; when flipped off, areas work like the server's coverage_areas_json.
-const COVERAGE_KEY = "coverageSettings";
-interface DemoCoverageArea { name: string; latitude: number; longitude: number; radiusKm: number }
-const DEMO_COVERAGE_DEFAULT = { openEverywhere: true, areas: [] as DemoCoverageArea[] };
-
+// Reads the same `settings` store the admin Settings page edits, mirroring
+// the server's coverage_open_everywhere / coverage_areas_json rows.
 async function demo_checkCoverage(latitude: number, longitude: number): Promise<CoverageCheck> {
-  const settings = get<{ openEverywhere: boolean; areas: DemoCoverageArea[] }>(COVERAGE_KEY, DEMO_COVERAGE_DEFAULT);
-  if (settings.openEverywhere) return { available: true, area: null };
-  let nearest: { area: DemoCoverageArea; km: number } | null = null;
-  for (const area of settings.areas) {
+  const settings = getDemoSettings();
+  if (settings.coverage_open_everywhere === "true") return { available: true, area: null };
+  let areas: { name: string; latitude: number; longitude: number; radius_km?: number }[] = [];
+  try { areas = JSON.parse(settings.coverage_areas_json); } catch { areas = []; }
+  let nearest: { name: string; km: number } | null = null;
+  for (const area of areas) {
     const km = haversineKm(latitude, longitude, area.latitude, area.longitude);
-    if (km <= area.radiusKm && (!nearest || km < nearest.km)) nearest = { area, km };
+    if (km <= (area.radius_km ?? 50) && (!nearest || km < nearest.km)) nearest = { name: area.name, km };
   }
-  return nearest ? { available: true, area: nearest.area.name } : { available: false, area: null };
+  return nearest ? { available: true, area: nearest.name } : { available: false, area: null };
 }
 
 async function demo_getQuote(_service: ProviderType, durationHours: number): Promise<ServiceQuote> {

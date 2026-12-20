@@ -1,5 +1,22 @@
 # EverKin backend completion report
 
+## Complete admin dashboard — 20 December 2026
+
+SQL release `packages/supabase/backend/011_admin_dashboard.sql` (apply after
+010) adds three admin-gated ops inside `carekin.extra_api`:
+`admin.listServiceRequests` (funnel view — every request with per-status
+offer tallies, broad area only), `admin.listSettings`, and
+`admin.updateSetting` (allowlisted keys: `hourly_rate_paise`,
+`commission_percent`, `offer_window_seconds`, `coverage_open_everywhere`,
+`coverage_areas_json`, with per-key validation).
+
+Web additions: `/admin/requests` (funnel health), `/admin/settings` (live
+pricing/matching/coverage editor), an "Open requests" stat card and
+Requests/Settings links on the operations dashboard and navbar. Demo mode
+mirrors all three ops; the demo coverage probe reads the same `settings`
+store the Settings page edits, so flipping `coverage_open_everywhere` in the
+console changes `services.checkCoverage` end to end.
+
 ## Location coverage probe — 11 December 2026
 
 The request wizard now checks service coverage as soon as the family pins a

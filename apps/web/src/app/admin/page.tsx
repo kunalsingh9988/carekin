@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, ClipboardList, Flag, ShieldCheck, Wallet } from "lucide-react";
+import { ChevronRight, ClipboardList, Flag, Inbox, Settings, ShieldCheck, Wallet } from "lucide-react";
 import { useRequireRole } from "@/lib/hooks/useRequireRole";
-import { listDisputes, listPendingVerifications } from "@/lib/storage/repositories/admin";
+import { listDisputes, listPendingVerifications, listServiceRequests } from "@/lib/storage/repositories/admin";
 import { listAllBookings } from "@/lib/storage/repositories/bookings";
 import { listAllPayouts } from "@/lib/storage/repositories/payouts";
-import type { Booking, Dispute, Payout, Provider } from "@/lib/storage/types";
+import type { AdminServiceRequest, Booking, Dispute, Payout, Provider } from "@/lib/storage/types";
 import { Card } from "@/components/ui/Card";
 import { LoadError } from "@/components/ui/LoadError";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -21,17 +21,19 @@ export default function AdminDashboardPage() {
   const [disputes, setDisputes] = useState<Dispute[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [requests, setRequests] = useState<AdminServiceRequest[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
-    Promise.all([listPendingVerifications(), listDisputes(), listAllBookings(), listAllPayouts()])
-      .then(([p, d, b, pay]) => {
+    Promise.all([listPendingVerifications(), listDisputes(), listAllBookings(), listAllPayouts(), listServiceRequests()])
+      .then(([p, d, b, pay, r]) => {
         setPendingProviders(p);
         setDisputes(d);
         setBookings(b);
         setPayouts(pay);
+        setRequests(r);
         setLoaded(true);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Unable to load operations data."));
@@ -42,6 +44,7 @@ export default function AdminDashboardPage() {
   if (!loaded) return null;
 
   const openDisputes = disputes.filter((d) => d.status === "open");
+  const openRequests = requests.filter((r) => r.status === "open");
   const activeBookings = bookings.filter((b) => b.status === "confirmed" || b.status === "in_progress");
   // Money collected = bookings the family actually paid for — everything
   // past the requested state except cancelled.
@@ -57,9 +60,10 @@ export default function AdminDashboardPage() {
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-8">
       <h1 className="text-2xl font-bold leading-2xl text-text-primary">Operations</h1>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Pending verifications" value={String(pendingProviders.length)} href="/admin/verification-queue" urgent={pendingProviders.length > 0} />
         <StatCard label="Open disputes" value={String(openDisputes.length)} href="/admin/disputes" urgent={openDisputes.length > 0} />
+        <StatCard label="Open requests" value={String(openRequests.length)} href="/admin/requests" />
         <StatCard label="Active bookings" value={String(activeBookings.length)} href="/admin/bookings" />
         <StatCard label="Payouts owed" value={`₹${(payoutsOwed / 100).toFixed(0)}`} href="/admin/payouts" urgent={payoutsOwed > 0} />
       </div>
@@ -109,11 +113,13 @@ export default function AdminDashboardPage() {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <QuickLink href="/admin/verification-queue" icon={ShieldCheck} label="Verification" />
+        <QuickLink href="/admin/requests" icon={Inbox} label="Requests" />
         <QuickLink href="/admin/bookings" icon={ClipboardList} label="Bookings" />
         <QuickLink href="/admin/disputes" icon={Flag} label="Disputes" />
         <QuickLink href="/admin/payouts" icon={Wallet} label="Payouts" />
+        <QuickLink href="/admin/settings" icon={Settings} label="Settings" />
       </div>
     </main>
   );

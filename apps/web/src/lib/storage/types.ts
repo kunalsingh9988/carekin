@@ -261,6 +261,30 @@ export interface CoverageCheck {
   area: string | null;
 }
 
+// Admin operations views — funnel health + platform knobs.
+export interface AdminServiceRequest {
+  id: string;
+  service: ProviderType;
+  status: ServiceRequest["status"];
+  area: string;
+  family_name: string;
+  scheduled_at: string;
+  duration_hours: number;
+  amount_paise: number;
+  booking_id: string | null;
+  expires_at: string;
+  created_at: string;
+  offers_open: number;
+  offers_accepted: number;
+  offers_declined: number;
+  offers_closed: number;
+}
+
+export interface PlatformSetting {
+  key: string;
+  value: string;
+}
+
 export interface AssignedProvider {
   name: string;
   type: ProviderType;

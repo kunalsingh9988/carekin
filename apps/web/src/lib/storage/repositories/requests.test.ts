@@ -344,9 +344,9 @@ describe("coverage check — building phase vs launch", () => {
   });
 
   it("gates by the nearest configured area once the flag flips", async () => {
-    set("coverageSettings", {
-      openEverywhere: false,
-      areas: [{ name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radiusKm: 40 }],
+    set("settings", {
+      coverage_open_everywhere: "false",
+      coverage_areas_json: JSON.stringify([{ name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radius_km: 40 }]),
     });
     const inside = await checkCoverage(12.9352, 77.6146); // Koramangala ≈ 5 km
     expect(inside).toEqual({ available: true, area: "Bengaluru" });
@@ -356,12 +356,12 @@ describe("coverage check — building phase vs launch", () => {
   });
 
   it("names the nearest matching area when several overlap", async () => {
-    set("coverageSettings", {
-      openEverywhere: false,
-      areas: [
-        { name: "Wide Karnataka", latitude: 12.9, longitude: 77.6, radiusKm: 300 },
-        { name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radiusKm: 40 },
-      ],
+    set("settings", {
+      coverage_open_everywhere: "false",
+      coverage_areas_json: JSON.stringify([
+        { name: "Wide Karnataka", latitude: 12.9, longitude: 77.6, radius_km: 300 },
+        { name: "Bengaluru", latitude: 12.9716, longitude: 77.5946, radius_km: 40 },
+      ]),
     });
     const hit = await checkCoverage(12.96, 77.6);
     expect(hit.area).toBe("Bengaluru");
