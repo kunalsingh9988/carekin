@@ -17,7 +17,6 @@ import { AccountAvatar } from "@/components/ui/AccountAvatar";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { TextAreaField, TextField } from "@/components/ui/FormField";
 import { LocationPicker } from "@/components/onboarding/LocationPicker";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { VerificationChip } from "@/components/verification/VerificationChip";
 
@@ -102,7 +101,7 @@ function ProfileContent({ user }: { user: CurrentUser }) {
           <dl className="mt-4 divide-y divide-border text-sm"><Detail label="Email address" value={user.email || "No email on this account"} /><Detail label="Email confirmation" value={user.email ? user.email_verified ? "Confirmed" : "Not confirmed" : "Not applicable"} /><Detail label="Sign-in methods" value={user.auth_providers?.join(", ") || (backendEnabled ? "Not available" : "Demo session")} /><Detail label="Last sign-in" value={date(user.last_sign_in_at)} /><Detail label="Account ID" value={user.id} /></dl>
           <p className="my-4 text-sm text-text-secondary">Google passwords are managed by Google. Open sign-in and choose “Forgot password?” to request email recovery. Delivery depends on the configured email service.</p><LinkButton href="/sign-in" variant="secondary">Email &amp; password help</LinkButton>
         </section>
-        <section id="preferences" className="scroll-mt-32 border-t border-border pt-8"><h2 className="text-2xl font-semibold">Preferences &amp; support</h2><p className="mt-2 text-sm text-text-secondary">Appearance and language apply in this browser.</p><div className="mt-4 flex flex-wrap gap-3"><ThemeToggle /><LanguageToggle /></div>
+        <section id="preferences" className="scroll-mt-32 border-t border-border pt-8"><h2 className="text-2xl font-semibold">Preferences &amp; support</h2><p className="mt-2 text-sm text-text-secondary">Language applies in this browser.</p><div className="mt-4 flex flex-wrap gap-3"><LanguageToggle /></div>
           <div className="mt-6 divide-y divide-border"><ProfileLink href="/contact" label="Contact support or request account deletion" /><ProfileLink href="/privacy" label="How your information is used" /><ProfileLink href="/terms" label="Terms of service" /></div>
         </section>
       </div>

@@ -76,11 +76,6 @@ body {
 }
 
 :root { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-
-/* The same transparent lockup reverses cleanly on dark surfaces. */
-:root[data-theme="dark"] .brand-logo-light { display: none; }
-:root[data-theme="light"] .brand-logo-dark { display: none; }
 
 /* Field defaults must never inherit a light-on-dark label color onto a
  * light native control. Utilities can still opt into transparent fields. */

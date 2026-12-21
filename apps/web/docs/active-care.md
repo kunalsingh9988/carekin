@@ -22,7 +22,7 @@ THESIS: Make the current visit and an immediate, equal path to safety legible
 to both participants, without claiming that a local prototype can protect them.
 
 OWN-WORLD: Preserve EverKin's existing semantic palette, typography, small
-corners, controls, light/dark themes and workspace layout. No visual rebrand.
+corners, controls and workspace layout. No visual rebrand.
 Provider initials are explicitly not a verified photograph. Generated lifestyle
 images are not identity evidence and are not used as provider portraits here.
 

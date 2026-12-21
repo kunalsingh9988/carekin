@@ -24,7 +24,7 @@ describe("EverKin brand assets", () => {
     expect(new Set(contents).size).toBe(7);
   });
   it("ships transparent logo artwork and correctly sized browser/home-screen icons", () => {
-    for (const [file, width, height] of [["../../public/images/brand/everkin-logo.png", 2400, 615], ["../../public/images/brand/everkin-logo-reverse.png", 2400, 615], ["../app/icon.png", 128, 128], ["../app/apple-icon.png", 180, 180]] as const) {
+    for (const [file, width, height] of [["../../public/images/brand/everkin-logo.png", 2400, 615], ["../app/icon.png", 128, 128], ["../app/apple-icon.png", 180, 180]] as const) {
       const bytes = readFileSync(new URL(file, import.meta.url));
       expect(bytes.subarray(1, 4).toString()).toBe("PNG");
       expect(bytes.readUInt32BE(16)).toBe(width); expect(bytes.readUInt32BE(20)).toBe(height);
@@ -35,7 +35,5 @@ describe("EverKin brand assets", () => {
     const code = sources(sourceDir).join("\n");
     expect(code).not.toMatch(/\/images\/carekin\/(?!brand-v2\/)/);
     expect(code).toContain("/images/brand/everkin-logo.png");
-    expect(code).toContain("/images/brand/everkin-logo-reverse.png");
-    expect(code).toContain('data-theme="dark"] .brand-logo-light');
   });
 });

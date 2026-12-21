@@ -50,20 +50,6 @@ ${flatVars("spacing", "space")}
 ${flatVars("radius", "radius")}
   --ck-size-min-tap-target: ${tokens.sizing.minTapTarget.value};
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-${colorVars("dark")}
-  }
-}
-
-:root[data-theme="dark"] {
-${colorVars("dark")}
-}
-
-:root[data-theme="light"] {
-${colorVars("light")}
-}
 `;
 
 writeFileSync(join(__dirname, "../tokens.css"), css);

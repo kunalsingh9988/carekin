@@ -6,7 +6,6 @@ import { AuthModal } from "@/components/auth/AuthModal";
 import { Navbar } from "@/components/layout/Navbar";
 import { SupportFooter } from "@/components/layout/SupportFooter";
 import { SeedInitializer } from "@/components/SeedInitializer";
-import { THEME_INIT_SCRIPT } from "@/lib/storage/client";
 import { backendEnabled } from "@/lib/backend/config";
 
 // Loaded here so tokens.css's font var references actually resolve to
@@ -38,11 +37,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
-      suppressHydrationWarning
       className={`${dmSans.variable} ${notoSansDevanagari.variable} h-full antialiased`}
     >
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
       <body className="flex min-h-full flex-col bg-bg-canvas text-text-primary">
         <SeedInitializer />
         <AuthModalProvider>

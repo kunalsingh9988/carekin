@@ -25,7 +25,7 @@ surfaces so they switch along with the rest of the application.
 
 Field values, placeholders, carets, native options and autofill use paired
 theme colors. Button hover fills use `accentHover`, never the lightened
-dark-mode `accentText` token. Disabled actions retain opaque, readable labels.
+`accentText` token. Disabled actions retain opaque, readable labels.
 Light-mode success green is contrast-adjusted to `#116E40` for small tinted
 status badges. Token contrast regression tests enforce 4.5:1 for these pairs.
 
@@ -61,7 +61,7 @@ documented stand-in).
 
 - Brand lockup: EverKin's violet embrace/CK mark and wordmark, shared through
   `BrandLogo` in navigation, footer, authentication and onboarding. Transparent
-  master artwork reverses to white in dark mode. The standalone mark supplies
+  master artwork. The standalone mark supplies
   browser and home-screen icons. See `docs/brand-refresh.md` for assets/prompts.
 - Photography: the versioned seven-scene `images/carekin/brand-v2` library uses
   violet EverKin T-shirts for every depicted care professional. All scenes are

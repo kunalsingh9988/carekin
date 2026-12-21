@@ -15,7 +15,7 @@ function contrast(foreground: number[], background: number[]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-describe.each(["light", "dark"] as const)("%s theme text contrast", (theme) => {
+describe.each(["light"] as const)("%s theme text contrast", (theme) => {
   const colors = tokens.color[theme];
   it("keeps body, placeholders, links, and status text readable on app surfaces", () => {
     for (const background of ["bgCanvas", "surface", "surfaceSecondary"] as const) {

@@ -53,5 +53,5 @@ artwork. Keep the existing 350KB-per-photo budget when replacing assets.
 The asset tests check all seven unique WebP files, provenance, image-size
 budgets, logo/icon dimensions, transparency and absence of retired image URLs.
 Visually inspect home, search (both care types), provider profile, sign-in and
-onboarding at phone/tablet/desktop widths and in light/dark themes. Keep consent,
+onboarding at phone/tablet/desktop widths. Keep consent,
 pricing, identity and Active Care behavior unchanged.
